@@ -5,6 +5,7 @@ namespace Application\Model;
 use Exception;
 use Throwable;
 use Laminas\Db\Sql\Sql;
+use Laminas\Db\Sql\Predicate\Expression as WhereExpression;
 use Application\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Application\Service\CommonService;
@@ -102,20 +103,17 @@ class DashTrackApiRequestsTable extends BaseTableGateway
 
         [$startDate, $endDate] = $common->convertDateRange($parameters['daterange'] ?? '');
 
-        if (isset($parameters['daterange']) && trim($parameters['daterange']) != '') {
-            $sQuery->where('a.requested_on >= "' . $startDate . ' 00:00:00" AND a.requested_on <= "' . $endDate . ' 23:59:59"');
+        if (!empty($startDate) && !empty($endDate)) {
+            $sQuery->where(new WhereExpression('a.requested_on BETWEEN ? AND ?', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']));
         }
 
         if (isset($parameters['syncedType']) && trim($parameters['syncedType']) != '') {
-            $sQuery->where('a.request_type like "' . $parameters['syncedType'] . '"');
+            $sQuery->where(['a.request_type' => $parameters['syncedType']]);
         }
         if (isset($parameters['testType']) && trim($parameters['testType']) != '') {
-            $sQuery->where('a.test_type like "' . $parameters['testType'] . '"');
+            $sQuery->where(['a.test_type' => $parameters['testType']]);
         }
 
-        // Bound and whitelisted. The filters above interpolate their values
-        // straight into the SQL, which is a real problem but an older one, and
-        // fixing it belongs in its own change rather than being widened here.
         $outcome = trim((string) ($parameters['outcome'] ?? ''));
         if ($outcome === 'failures') {
             $sQuery->where(['a.outcome' => ['failed', 'partial']]);
@@ -159,15 +157,22 @@ class DashTrackApiRequestsTable extends BaseTableGateway
         $loginContainer = new Container('credo');
         $role = $loginContainer->roleCode;
         $view = (bool) $acl->isAllowed($role, 'Application\Controller\ApiSyncHistoryController', 'show-params');
+        // Remote instances send these values and DataTables writes them
+        // through innerHTML, so each one is escaped before it reaches the grid.
+        $escape = static fn($value): string => htmlspecialchars(
+            (string) $value,
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
         foreach ($rResult as $key => $aRow) {
             $row = [];
-            $row[] = $aRow['transaction_id'];
-            $row[] = $aRow['number_of_records'];
-            $row[] = str_replace("-", " ", ($aRow['request_type']));
-            $row[] = strtoupper($aRow['test_type']);
+            $row[] = $escape($aRow['transaction_id']);
+            $row[] = $escape($aRow['number_of_records']);
+            $row[] = $escape(str_replace("-", " ", ($aRow['request_type'])));
+            $row[] = $escape(strtoupper($aRow['test_type']));
             $row[] = $this->outcomeLabel($aRow);
-            $row[] = $aRow['api_url'];
-            $row[] = $common->humanReadableDateFormat($aRow['requested_on'], true);
+            $row[] = $escape($aRow['api_url']);
+            $row[] = $escape($common->humanReadableDateFormat($aRow['requested_on'], true));
             if ($view) {
                 $row[] = '<a href="javascript:void(0);" class="btn btn-success btn-xs" style="margin-right: 2px;" title="Result" onclick="showModal(\'/api-sync-history/show-params/' . base64_encode($aRow['api_track_id']) . '\',1200,720);"> Show Params</a>';
             }
