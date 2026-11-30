@@ -170,23 +170,15 @@ class UserLoginHistoryTable extends AbstractTableGateway
         // values through innerHTML, so an unescaped value is script running in
         // an administrator's browser, under the dashboard's origin, at the
         // moment they open the login history.
-        //
-        // Escaping happens after ucwords so the entities it produces are not
-        // themselves recased.
-        $escape = static fn($value): string => htmlspecialchars(
-            ucwords((string) $value),
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
 
         foreach ($rResult as $aRow) {
             $row = [];
-            $row[] = $escape($aRow['login_id']);
+            $row[] = CommonService::escapeTitleCase($aRow['login_id']);
             $row[] = ucwords(date('d-M-Y H:i:s', strtotime($aRow['login_attempted_datetime'])));
-            $row[] = $escape($aRow['ip_address']);
-            $row[] = $escape($aRow['browser']);
-            $row[] = $escape($aRow['operating_system']);
-            $row[] = $escape($aRow['login_status']);
+            $row[] = CommonService::escapeTitleCase($aRow['ip_address']);
+            $row[] = CommonService::escapeTitleCase($aRow['browser']);
+            $row[] = CommonService::escapeTitleCase($aRow['operating_system']);
+            $row[] = CommonService::escapeTitleCase($aRow['login_status']);
             $output['aaData'][] = $row;
         }
         return $output;

@@ -132,19 +132,14 @@ class GlobalTable extends AbstractTableGateway
             "iTotalDisplayRecords" => $iFilteredTotal,
             "aaData" => array()
         );
-        $escape = static fn($value): string => htmlspecialchars(
-            ucwords((string) $value),
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
         foreach ($rResult as $aRow) {
             $currentVal = $aRow['value'];
             if ($aRow['display_name'] == 'Language') {
                 $currentVal = $this->fetchLocaleDetailsById('display_name', $aRow['value']);
             }
             $row = [];
-            $row[] = $escape($this->commonService->translate($aRow['display_name']));
-            $row[] = $escape($currentVal);
+            $row[] = CommonService::escapeTitleCase($this->commonService->translate($aRow['display_name']));
+            $row[] = CommonService::escapeTitleCase($currentVal);
             $output['aaData'][] = $row;
         }
         return $output;
