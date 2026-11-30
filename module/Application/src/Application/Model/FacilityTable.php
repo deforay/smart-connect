@@ -11,6 +11,7 @@ use Application\Service\CommonService;
 
 class FacilityTable extends AbstractTableGateway
 {
+    use EditableGridTrait;
 
     protected $table = 'facility_details';
     public $sm = null;
@@ -94,123 +95,13 @@ class FacilityTable extends AbstractTableGateway
 
     public function fetchAllFacility($parameters, $acl)
     {
-
-
-        $aColumns = array('facility_code', 'facility_name', 'facility_type', 'status');
-
-
-        $sLimit = "";
-        if (isset($parameters['iDisplayStart']) && $parameters['iDisplayLength'] != '-1') {
-            $sOffset = $parameters['iDisplayStart'];
-            $sLimit = $parameters['iDisplayLength'];
-        }
-
-
-
-        $sOrder = "";
-        if (isset($parameters['iSortCol_0'])) {
-            for ($i = 0; $i < (int) $parameters['iSortingCols']; $i++) {
-                if ($parameters['bSortable_' . (int) $parameters['iSortCol_' . $i]] == "true") {
-                    $sOrder .= $aColumns[(int) $parameters['iSortCol_' . $i]] . " " . (strtolower($parameters['sSortDir_' . $i]) === 'desc' ? 'DESC' : 'ASC') . ",";
-                }
-            }
-            $sOrder = substr_replace($sOrder, "", -1);
-        }
-
-
-
-        $sWhere = "";
-        if (isset($parameters['sSearch']) && $parameters['sSearch'] != "") {
-            $searchArray = explode(" ", $parameters['sSearch']);
-            $sWhereSub = "";
-            foreach ($searchArray as $search) {
-                if ($sWhereSub == "") {
-                    $sWhereSub .= "(";
-                } else {
-                    $sWhereSub .= " AND (";
-                }
-                $colSize = count($aColumns);
-
-                for ($i = 0; $i < $colSize; $i++) {
-                    if ($i < $colSize - 1) {
-                        $sWhereSub .= $aColumns[$i] . " LIKE " . $this->adapter->getPlatform()->quoteValue('%' . $search . '%') . " OR ";
-                    } else {
-                        $sWhereSub .= $aColumns[$i] . " LIKE " . $this->adapter->getPlatform()->quoteValue('%' . $search . '%') . " ";
-                    }
-                }
-                $sWhereSub .= ")";
-            }
-            $sWhere .= $sWhereSub;
-        }
-        /* Individual column filtering */
-        $counter = count($aColumns);
-
-        /* Individual column filtering */
-        for ($i = 0; $i < $counter; $i++) {
-            if (isset($parameters['bSearchable_' . $i]) && $parameters['bSearchable_' . $i] == "true" && $parameters['sSearch_' . $i] != '') {
-                if ($sWhere == "") {
-                    $sWhere .= $aColumns[$i] . " LIKE " . $this->adapter->getPlatform()->quoteValue('%' . $parameters['sSearch_' . $i] . '%') . " ";
-                } else {
-                    $sWhere .= " AND " . $aColumns[$i] . " LIKE " . $this->adapter->getPlatform()->quoteValue('%' . $parameters['sSearch_' . $i] . '%') . " ";
-                }
-            }
-        }
-
-
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $sQuery = $sql->select()->from(array('f' => 'facility_details'));
-        //->join(array('ft' => 'facility_type'), "ft.facility_type_id=f.facility_type");
-
-        if (isset($sWhere) && $sWhere != "") {
-            $sQuery->where($sWhere);
-        }
-
-        if (isset($sOrder) && $sOrder != "") {
-            $sQuery->order($sOrder);
-        }
-
-        if (isset($sLimit) && isset($sOffset)) {
-            $sQuery->limit($sLimit);
-            $sQuery->offset($sOffset);
-        }
-
-        $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
-        //echo $sQueryStr;die;
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE);
-
-        /* Data set length after filtering */
-        $sQuery->reset('limit');
-        $sQuery->reset('offset');
-        $fQuery = $sql->buildSqlString($sQuery);
-        $aResultFilterTotal = $dbAdapter->query($fQuery, $dbAdapter::QUERY_MODE_EXECUTE);
-        $iFilteredTotal = count($aResultFilterTotal);
-
-        /* Total data set length */
-        $iTotal = $this->select()->count();
-        $output = array(
-            "sEcho" => (int) $parameters['sEcho'],
-            "iTotalRecords" => $iTotal,
-            "iTotalDisplayRecords" => $iFilteredTotal,
-            "aaData" => array()
+        return $this->fetchEditableGrid(
+            $parameters,
+            $acl,
+            ['facility_code', 'facility_name', 'facility_type', 'status'],
+            'Application\Controller\FacilityController',
+            'facility_id'
         );
-
-        $buttText = $this->commonService->translate('Edit');
-        $loginContainer = new Container('credo');
-        $role = $loginContainer->roleCode;
-        $update = (bool) $acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit');
-        foreach ($rResult as $aRow) {
-            $row = [];
-            $row[] = CommonService::escapeTitleCase($aRow['facility_code']);
-            $row[] = CommonService::escapeTitleCase($aRow['facility_name']);
-            $row[] = CommonService::escapeTitleCase($aRow['facility_type']);
-            $row[] = CommonService::escapeTitleCase($aRow['status']);
-            if ($update) {
-                $row[] = '<a href="edit/' . base64_encode($aRow['facility_id']) . '" class="btn green" style="margin-right: 2px;" title="' . $buttText . '"><i class="fa fa-pencil"> ' . $buttText . '</i></a>';
-            }
-            $output['aaData'][] = $row;
-        }
-        return $output;
     }
 
     public function fetchFacility($facilityId)
