@@ -1154,6 +1154,24 @@ class CommonService
           }
      }
 
+     /**
+      * Escape a value for an HTML context, such as a DataTables cell, which
+      * the grid writes into the page through innerHTML.
+      */
+     public static function escapeHtml(mixed $value): string
+     {
+          return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+     }
+
+     /**
+      * ucwords, then escape. The order matters: escaping first would let
+      * ucwords recase the entities it produces.
+      */
+     public static function escapeTitleCase(mixed $value): string
+     {
+          return self::escapeHtml(ucwords((string) $value));
+     }
+
      public static function prettyJson($json): string
      {
           $json = is_array($json) ? json_encode($json, JSON_PRETTY_PRINT) : json_encode(json_decode($json), JSON_PRETTY_PRINT);

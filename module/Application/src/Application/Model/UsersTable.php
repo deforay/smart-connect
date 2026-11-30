@@ -396,17 +396,12 @@ class UsersTable extends BaseTableGateway
         $loginContainer = new Container('credo');
         $role = $loginContainer->roleCode;
         $update = (bool) $acl->isAllowed($role, 'Application\Controller\UsersController', 'edit');
-        $escape = static fn($value): string => htmlspecialchars(
-            ucwords((string) $value),
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
         foreach ($rResult as $aRow) {
             $row = [];
-            $row[] = $escape($aRow['user_name']);
-            $row[] = $escape($aRow['role_name']);
-            $row[] = htmlspecialchars((string) $aRow['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $row[] = htmlspecialchars((string) $aRow['mobile'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $row[] = CommonService::escapeTitleCase($aRow['user_name']);
+            $row[] = CommonService::escapeTitleCase($aRow['role_name']);
+            $row[] = CommonService::escapeHtml($aRow['email']);
+            $row[] = CommonService::escapeHtml($aRow['mobile']);
             if ($update) {
                 $row[] = '<a href="./edit/' . base64_encode($aRow['user_id']) . '" class="btn green" style="margin-right: 2px;" title="' . $buttText . '"><i class="fa fa-pencil"> ' . $buttText . '</i></a>';
             }

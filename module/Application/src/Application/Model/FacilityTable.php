@@ -199,17 +199,12 @@ class FacilityTable extends AbstractTableGateway
         $loginContainer = new Container('credo');
         $role = $loginContainer->roleCode;
         $update = (bool) $acl->isAllowed($role, 'Application\Controller\FacilityController', 'edit');
-        $escape = static fn($value): string => htmlspecialchars(
-            ucwords((string) $value),
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
         foreach ($rResult as $aRow) {
             $row = [];
-            $row[] = $escape($aRow['facility_code']);
-            $row[] = $escape($aRow['facility_name']);
-            $row[] = $escape($aRow['facility_type']);
-            $row[] = $escape($aRow['status']);
+            $row[] = CommonService::escapeTitleCase($aRow['facility_code']);
+            $row[] = CommonService::escapeTitleCase($aRow['facility_name']);
+            $row[] = CommonService::escapeTitleCase($aRow['facility_type']);
+            $row[] = CommonService::escapeTitleCase($aRow['status']);
             if ($update) {
                 $row[] = '<a href="edit/' . base64_encode($aRow['facility_id']) . '" class="btn green" style="margin-right: 2px;" title="' . $buttText . '"><i class="fa fa-pencil"> ' . $buttText . '</i></a>';
             }
