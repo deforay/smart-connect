@@ -185,11 +185,16 @@ class RolesTable extends AbstractTableGateway
         $loginContainer = new Container('credo');
         $role = $loginContainer->roleCode;
         $update = (bool) $acl->isAllowed($role, 'Application\Controller\RolesController', 'edit');
+        $escape = static fn($value): string => htmlspecialchars(
+            ucwords((string) $value),
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
         foreach ($rResult as $aRow) {
             $row = [];
-            $row[] = $aRow['role_name'];
-            $row[] = ucwords($aRow['role_code']);
-            $row[] = ucwords($aRow['status']);
+            $row[] = $escape($aRow['role_name']);
+            $row[] = $escape($aRow['role_code']);
+            $row[] = $escape($aRow['status']);
             if ($update) {
              $row[] = '<a href="edit/' . base64_encode($aRow['role_id']) . '" class="btn green" style="margin-right: 2px;" title="' . $buttText . '"><i class="fa fa-pencil"> ' . $buttText . '</i></a>';
             }
