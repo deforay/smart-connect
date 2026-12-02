@@ -581,7 +581,7 @@ if (isset($acl) && $acl->isAllowed($role, 'Application\Controller\LogsController
         function showAnnouncementMsg() {
             if (document.cookie.indexOf("msg_on") == -1 || getCookie('msg_on') == '') {
                 <?php if (isset($config['announcement_msg']) && trim($config['announcement_msg']) != '') { ?>
-                    alert('<?php echo ucfirst($config['announcement_msg']); ?>');
+                    alert(<?= json_encode(ucfirst((string) $config['announcement_msg']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
                     setCookie('msg_on', 1);
                 <?php } ?>
             }
