@@ -24,12 +24,7 @@ class SnapshotController extends AbstractActionController
     {
         $this->layout()->setVariable('activeTab', 'snap-data');
         /** @var \Laminas\Http\Request $request */
-        $request = $this->getRequest();
-        if ($request->isPost()) {
-            $parameters = $request->getPost();
-            $result = $this->commonService->getAllDashApiReceiverStatsByGrid($parameters);
-            return $this->getResponse()->setContent(CommonService::jsonEncode($result));
-        }
+        
         $clinicName = $this->commonService->getAllClinicName();
         $provinceName = $this->commonService->getAllProvinceList();
         $districtName = $this->commonService->getAllDistrictList();

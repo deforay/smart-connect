@@ -89,18 +89,6 @@ class UserService
         }
     }
 
-    public function fetchUserOrganizations($userId)
-    {
-        $db = $this->sm->get('UserOrganizationsMapTable');
-        return $db->fetchOrganizations($userId);
-    }
-
-    public function mapUserOrganizations($params)
-    {
-        $db = $this->sm->get('UserOrganizationsMapTable');
-        return $db->mapUserOrganizations($params);
-    }
-
     public function getAllUsers($parameters)
     {
         $acl = $this->sm->get('AppAcl');
