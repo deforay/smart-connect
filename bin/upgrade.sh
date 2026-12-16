@@ -569,12 +569,17 @@ upgrade_instance() {
     say info "Currently at: $(installed_ref)"
 
     # --- backups ------------------------------------------------------------
+    # The dumps are not encrypted and hold the whole database, and the config
+    # archive holds its credentials: root only. Earlier runs left them readable
+    # by every account on the machine, so their modes are corrected too.
     mkdir -p "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
+    chmod 700 "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
+    find "$BACKUP_ROOT" -type f ! -perm 600 -exec chmod 600 {} + 2>/dev/null
 
     # The deploy rewrites tracked files under config/autoload, so this tarball is
     # taken on every run regardless of -b. It is a few kilobytes.
     config_backup="${BACKUP_ROOT}/config/$(basename "$app_path")-autoload-${stamp}.tar.gz"
-    tar -czf "$config_backup" -C "$app_path" config/autoload ||
+    (umask 077 && tar -czf "$config_backup" -C "$app_path" config/autoload) ||
         { fail "Could not archive config/autoload for ${app_path}."; return 1; }
     say success "Configuration backed up to ${config_backup}"
 
@@ -590,6 +595,7 @@ upgrade_instance() {
         else
             print info "Dumping database ${db_name}..."
             if dump_database; then
+                chmod 600 "$db_backup"
                 dumped_dbs+=("$db_name")
                 say success "Database backed up to ${db_backup} ($(du -h "$db_backup" | cut -f1))"
             else
