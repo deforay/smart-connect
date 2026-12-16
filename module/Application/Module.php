@@ -40,15 +40,12 @@ use Application\Model\SampleStatusTable;
 use Application\Service\FacilityService;
 use Application\Service\SnapShotService;
 use Application\Model\EidSampleTypeTable;
-use Application\Model\OrganizationsTable;
 use Application\Model\RemovedSamplesTable;
 use Application\View\Helper\GetLocaleData;
 use Application\Model\LocationDetailsTable;
 use Application\Model\UserFacilityMapTable;
 use Application\Model\HepatitisResultsTable;
-use Application\Service\OrganizationService;
 
-use Application\Model\OrganizationTypesTable;
 use Application\Service\ApiSyncHistoryService;
 use Application\Model\HepatitisRiskFactorTable;
 use Application\Model\HepatitisSampleTypeTable;
@@ -59,7 +56,6 @@ use Application\Model\DashApiReceiverStatsTable;
 use Application\Model\DashTrackApiRequestsTable;
 use Application\Model\HepatitisTestReasonsTable;
 
-use Application\Model\UserOrganizationsMapTable;
 use Application\Model\SampleRejectionReasonTable;
 use Application\Model\EidSampleRejectionReasonTable;
 use Application\Model\HepatitisSampleRejectionReasonTable;
@@ -470,32 +466,11 @@ class Module
 				return new UserLoginHistoryTable($dbAdapter);
 			}
 				},
-				'OrganizationsTable' => new class {
-			public function __invoke($diContainer)
-			{
-				$dbAdapter = $diContainer->get('Laminas\Db\Adapter\Adapter');
-				return new OrganizationsTable($dbAdapter);
-			}
-				},
-				'OrganizationTypesTable' => new class {
-			public function __invoke($diContainer)
-			{
-				$dbAdapter = $diContainer->get('Laminas\Db\Adapter\Adapter');
-				return new OrganizationTypesTable($dbAdapter);
-			}
-				},
 				'CountriesTable' => new class {
 			public function __invoke($diContainer)
 			{
 				$dbAdapter = $diContainer->get('Laminas\Db\Adapter\Adapter');
 				return new CountriesTable($dbAdapter);
-			}
-				},
-				'UserOrganizationsMapTable' => new class {
-			public function __invoke($diContainer)
-			{
-				$dbAdapter = $diContainer->get('Laminas\Db\Adapter\Adapter');
-				return new UserOrganizationsMapTable($dbAdapter);
 			}
 				},
 				'SampleTable' => new class {
@@ -730,12 +705,6 @@ class Module
 				return new UserService($diContainer, $usersTable);
 			}
 				},
-				'OrganizationService' => new class {
-			public function __invoke($diContainer)
-			{
-				return new OrganizationService($diContainer);
-			}
-				},
 				'SampleService' => new class {
 			public function __invoke($diContainer)
 			{
@@ -829,9 +798,8 @@ class Module
 			public function __invoke($diContainer)
 			{
 				$commonService = $diContainer->get('CommonService');
-				$orgService = $diContainer->get('OrganizationService');
 				$userService = $diContainer->get('UserService');
-				return new \Application\Controller\UsersController($userService, $commonService, $orgService, $diContainer->get('AppAcl'));
+				return new \Application\Controller\UsersController($userService, $commonService, $diContainer->get('AppAcl'));
 			}
 				},
 				'Application\Controller\UserLoginHistoryController' => new class {
@@ -839,13 +807,6 @@ class Module
 			{
 				$userLoginHistoryService = $diContainer->get('UserLoginHistoryService');
 				return new \Application\Controller\UserLoginHistoryController($userLoginHistoryService, $diContainer->get('AppAcl'));			
-			}
-				},
-				'Application\Controller\StatusController' => new class {
-			public function __invoke($diContainer)
-			{
-				$commonService = $diContainer->get('CommonService');
-				return new \Application\Controller\StatusController($commonService);
 			}
 				},
 				'Application\Controller\SyncStatusController' => new class {
@@ -933,15 +894,6 @@ class Module
 				$sampleService = $diContainer->get('SampleService');
 				$facilityService = $diContainer->get('FacilityService');
 				return new \Application\Controller\TimeController($facilityService, $sampleService);
-			}
-				},
-				'Application\Controller\OrganizationsController' => new class {
-			public function __invoke($diContainer)
-			{
-				$organizationService = $diContainer->get('OrganizationService');
-				$commonService = $diContainer->get('CommonService');
-				$userService = $diContainer->get('UserService');
-				return new \Application\Controller\OrganizationsController($organizationService, $commonService, $userService);
 			}
 				},
 				'Application\Controller\SnapshotController' => new class {

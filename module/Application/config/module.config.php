@@ -62,16 +62,6 @@ return [
                     ],
                 ],
             ],
-            'organizations' => [
-                'type' => 'segment',
-                'options' => [
-                    'route' => '/organizations[/][:action][/:id]',
-                    'defaults' => [
-                        'controller' => Controller\OrganizationsController::class,
-                        'action' => 'index',
-                    ],
-                ],
-            ],
             'laboratory' => [
                 'type' => 'segment',
                 'options' => [
@@ -158,16 +148,6 @@ return [
                     'route' => '/times[/][:action][/:id]',
                     'defaults' => [
                         'controller' => Controller\TimeController::class,
-                        'action' => 'index',
-                    ],
-                ],
-            ],
-            'status' => [
-                'type' => 'segment',
-                'options' => [
-                    'route' => '/status[/][:action][/:id]',
-                    'defaults' => [
-                        'controller' => Controller\StatusController::class,
                         'action' => 'index',
                     ],
                 ],

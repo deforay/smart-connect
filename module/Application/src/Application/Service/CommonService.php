@@ -814,20 +814,6 @@ class CommonService
           return $months;
      }
 
-     public function getAllDashApiReceiverStatsByGrid($parameters)
-     {
-          /** @var DashApiReceiverStatsTable $statsDb */
-          $statsDb = $this->sm->get('DashApiReceiverStatsTable');
-          return $statsDb->fetchAllDashApiReceiverStatsByGrid($parameters);
-     }
-
-     public function getStatusDetails($statusId)
-     {
-          /** @var DashApiReceiverStatsTable $statsDb */
-          $statsDb = $this->sm->get('DashApiReceiverStatsTable');
-          return $statsDb->fetchStatusDetails($statusId);
-     }
-
      public function getLabSyncStatus($params)
      {
           /** @var DashApiReceiverStatsTable $statsDb */
