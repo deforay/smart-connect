@@ -102,9 +102,9 @@ namespace {
             $this->trace->events[] = ['timestamp', $tableName, $modifiedDateTimeColName];
             return $this->trace->localTimestamp;
         }
-        public function checkFacilityStateDistrictDetails($location, $parent)
+        public function checkFacilityStateDistrictDetails($location, $parent, ?string $by = null)
         {
-            $this->trace->events[] = ['location', $location, $parent];
+            $this->trace->events[] = ['location', $location, $parent, $by];
             return $this->trace->existing ? ['geo_id' => 7] : false;
         }
     }
@@ -256,6 +256,8 @@ namespace {
             if ($scenario === 'insert') {
                 $created = array_filter($trace->events, fn ($event) => ($event[0] ?? null) === 'LocationDetailsTable' && ($event[2][0] ?? null) === ['geo_parent' => 0, 'geo_name' => 'Example']);
                 verifyMetadata($created !== [], 'A province with an unknown ID was not created from its name');
+                $nameLookups = array_filter($trace->events, fn ($event) => $event[0] === 'location' && $event[1] === 'Example');
+                verifyMetadata($nameLookups !== [] && !array_filter($nameLookups, fn ($event) => $event[3] !== 'name'), 'A region name was not looked up by name');
             }
             verifyMetadata(glob($root . '/vlsm-reference/*') === [], 'Uploaded fixture was not removed');
             $traces[$scenario] = ['response' => $result, 'events' => $trace->events];
