@@ -575,11 +575,13 @@ upgrade_instance() {
     mkdir -p "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
     chmod 700 "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
     find "$BACKUP_ROOT" -type f ! -perm 600 -exec chmod 600 {} + 2>/dev/null
-    # A volume that ignores modes (such as a CIFS mount) would leave them open.
+    # A volume that ignores modes (such as a CIFS mount) would leave them open,
+    # and a folder another account owns can be opened again by that account.
+    # stat -L checks the folder a link points to, which chmod changed.
     local dir
     for dir in "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"; do
-        if [ "$(stat -c %a "$dir" 2>/dev/null)" != "700" ]; then
-            fail "${dir} cannot be made readable by root only, so no backup is written there. Check how ${BACKUP_ROOT} is mounted."
+        if [ "$(stat -L -c '%a %u' "$dir" 2>/dev/null)" != "700 0" ]; then
+            fail "${dir} must be owned by root and readable by root only, so no backup is written there. Check its owner and how ${BACKUP_ROOT} is mounted."
             return 1
         fi
     done
