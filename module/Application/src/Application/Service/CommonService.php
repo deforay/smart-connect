@@ -723,9 +723,10 @@ class CommonService
                $dbAdapter->query('TRUNCATE TABLE `geographical_divisions`', $dbAdapter::QUERY_MODE_EXECUTE);
           }
 
+          $regions = [];
           foreach ((array)$payload->tableData as $row) {
                $lData = (array)$row;
-               $locationData = [
+               $regions[(string) $lData['geo_id']] = [
                     'geo_id' => $lData['geo_id'],
                     'geo_parent' => $lData['geo_parent'],
                     'geo_name' => $lData['geo_name'],
@@ -733,13 +734,66 @@ class CommonService
                     'geo_status' => $lData['geo_status'],
                     'updated_datetime' => $lData['updated_datetime']
                ];
+          }
+
+          // A region the dashboard created from a facility row can share its
+          // name and parent with a region the sender carries under another
+          // ID. Merging the two cannot keep both the sender's IDs and the
+          // dashboard's references right, so a sync that is not forced leaves
+          // that region, and every region under it, as they are and reports
+          // them. A force sync replaces the table with the sender's IDs.
+          $conflicts = [];
+          if (!$forceSync) {
+               foreach ($regions as $id => $region) {
+                    $localId = $this->geographyIdByNameAndParent($dbAdapter, $region);
+                    if ($localId !== null) {
+                         $conflicts[$id] = sprintf("'%s' (ID %s) matches region ID %s on this dashboard", $region['geo_name'], $id, $localId);
+                    }
+               }
+               do {
+                    $added = false;
+                    foreach ($regions as $id => $region) {
+                         if (!isset($conflicts[$id]) && isset($conflicts[(string) $region['geo_parent']])) {
+                              $conflicts[$id] = sprintf("'%s' (ID %s) is under a region that was not stored", $region['geo_name'], $id);
+                              $added = true;
+                         }
+                    }
+               } while ($added);
+          }
+
+          foreach ($regions as $id => $locationData) {
+               if (isset($conflicts[$id])) {
+                    continue;
+               }
                // WHY: Prevent duplicate errors on (geo_name, geo_parent) while keeping data current.
-               // A region the dashboard created from a facility row can share
-               // its name and parent with one the sender carries. That row
-               // keeps its own ID: facilities and child regions point at it,
-               // and a facility that names the sender's ID finds it by name.
+               // geo_id is never changed on an existing row: facilities and
+               // child regions point at it.
                self::upsert($dbAdapter, 'geographical_divisions', $locationData, ['geo_id']);
           }
+
+          if ($conflicts !== []) {
+               throw new RuntimeException(sprintf(
+                    '%d region(s) not stored: %s. Run a force sync of metadata from the sender (php bin/smart-connect/sync.php metadata --force) to replace the regions with its IDs.',
+                    count($conflicts),
+                    implode('; ', array_slice($conflicts, 0, 3))
+               ));
+          }
+     }
+
+     /** The ID of another region with this name and parent, or null. */
+     private function geographyIdByNameAndParent(Adapter $dbAdapter, array $locationData): ?string
+     {
+          if ($locationData['geo_name'] === null || $locationData['geo_name'] === '') {
+               return null;
+          }
+          $sql = new Sql($dbAdapter);
+          $where = new \Laminas\Db\Sql\Where();
+          $where->equalTo('geo_name', $locationData['geo_name'])
+               ->equalTo('geo_parent', $locationData['geo_parent'])
+               ->notEqualTo('geo_id', $locationData['geo_id']);
+          $query = $sql->select('geographical_divisions')->columns(['geo_id'])->where($where)->limit(1);
+          $row = $sql->prepareStatementForSqlObject($query)->execute()->current();
+          return isset($row['geo_id']) ? (string) $row['geo_id'] : null;
      }
 
 
