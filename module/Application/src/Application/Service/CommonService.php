@@ -733,8 +733,46 @@ class CommonService
                     'geo_status' => $lData['geo_status'],
                     'updated_datetime' => $lData['updated_datetime']
                ];
+               // A region this dashboard created from a facility row can share
+               // its name and parent with the sender's region. The upsert below
+               // then moves that row to the sender's ID, so its references
+               // must move with it.
+               $previousId = $forceSync ? null : $this->geographyIdByNameAndParent($dbAdapter, $locationData);
                // WHY: Prevent duplicate errors on (geo_name, geo_parent) while keeping data current.
                self::upsert($dbAdapter, 'geographical_divisions', $locationData);
+               if ($previousId !== null) {
+                    $this->moveGeographyReferences($dbAdapter, $previousId, (string) $locationData['geo_id']);
+               }
+          }
+     }
+
+     /** The ID of another region with this name and parent, or null. */
+     private function geographyIdByNameAndParent(Adapter $dbAdapter, array $locationData): ?string
+     {
+          if ($locationData['geo_name'] === null || $locationData['geo_name'] === '') {
+               return null;
+          }
+          $sql = new Sql($dbAdapter);
+          $where = new \Laminas\Db\Sql\Where();
+          $where->equalTo('geo_name', $locationData['geo_name'])
+               ->equalTo('geo_parent', $locationData['geo_parent'])
+               ->notEqualTo('geo_id', $locationData['geo_id']);
+          $query = $sql->select('geographical_divisions')->columns(['geo_id'])->where($where)->limit(1);
+          $row = $sql->prepareStatementForSqlObject($query)->execute()->current();
+          return isset($row['geo_id']) ? (string) $row['geo_id'] : null;
+     }
+
+     /** Point facilities and child regions at a region's new ID. */
+     private function moveGeographyReferences(Adapter $dbAdapter, string $fromId, string $toId): void
+     {
+          $sql = new Sql($dbAdapter);
+          foreach ([
+               ['facility_details', 'facility_state'],
+               ['facility_details', 'facility_district'],
+               ['geographical_divisions', 'geo_parent'],
+          ] as [$table, $column]) {
+               $update = $sql->update($table)->set([$column => $toId])->where([$column => $fromId]);
+               $sql->prepareStatementForSqlObject($update)->execute();
           }
      }
 
@@ -792,7 +830,7 @@ class CommonService
           }
           // Geography syncs with the sender's IDs, so a known ID is the answer.
           if (!empty($id)) {
-               $existing = $this->checkFacilityStateDistrictDetails(trim((string) $id), $parent);
+               $existing = $this->checkFacilityStateDistrictDetails(trim((string) $id), $parent, 'id');
                if ($existing) {
                     return $existing['geo_id'];
                }
@@ -801,21 +839,26 @@ class CommonService
           if ($trimmedName === '') {
                return null;
           }
-          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent);
+          // By name only: a name such as "12" is not the ID 12.
+          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent, 'name');
           if ($existing) {
                return $existing['geo_id'];
           }
           // Upsert before looking up the ID to tolerate an existing name/parent pair.
           $locationDb->insertOrUpdate(['geo_parent' => $parent, 'geo_name' => $trimmedName]);
-          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent);
+          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent, 'name');
           return $existing['geo_id'] ?? null;
      }
 
-     public function checkFacilityStateDistrictDetails($location, $parent)
+     /**
+      * @param 'id'|'name'|null $by What $location is. Null guesses: a number
+      *                           is an ID, anything else a name.
+      */
+     public function checkFacilityStateDistrictDetails($location, $parent, ?string $by = null)
      {
           $dbAdapter = $this->sm->get('Laminas\Db\Adapter\Adapter');
           $sql = new Sql($dbAdapter);
-          if (is_numeric($location)) {
+          if ($by === 'id' || ($by === null && is_numeric($location))) {
                $where = array('l.geo_parent' => $parent, 'l.geo_id' => trim($location));
           } else {
                $where = array('l.geo_parent' => $parent, 'l.geo_name' => trim($location));
