@@ -256,6 +256,12 @@ namespace {
             if ($scenario === 'insert') {
                 $created = array_filter($trace->events, fn ($event) => ($event[0] ?? null) === 'LocationDetailsTable' && ($event[2][0] ?? null) === ['geo_parent' => 0, 'geo_name' => 'Example']);
                 verifyMetadata($created !== [], 'A province with an unknown ID was not created from its name');
+                $geoUpserts = array_filter($sqlEvents, fn ($sql) => str_contains($sql, 'geographical_divisions') && str_contains($sql, 'ON DUPLICATE KEY UPDATE'));
+                verifyMetadata($geoUpserts !== [], 'Geography was not upserted');
+                foreach ($geoUpserts as $geoUpsert) {
+                    // Facilities and child regions point at geo_id: an existing row keeps it.
+                    verifyMetadata(!preg_match('/geo_id.{0,2} = VALUES/', $geoUpsert), 'A geography upsert changes existing region IDs');
+                }
                 $nameLookups = array_filter($trace->events, fn ($event) => $event[0] === 'location' && $event[1] === 'Example');
                 verifyMetadata($nameLookups !== [] && !array_filter($nameLookups, fn ($event) => $event[3] !== 'name'), 'A region name was not looked up by name');
             }
