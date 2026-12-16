@@ -235,7 +235,7 @@ namespace {
                 verifyMetadata(count($trace->events) > 50, 'Failure stopped subsequent tables');
             }
             if ($scenario === 'geo-conflict') {
-                verifyMetadata(str_contains($result['errors']['geographical_divisions'] ?? '', '1 region(s) not stored') && str_contains($result['errors']['geographical_divisions'], 'metadata --force'), 'A geography conflict was not reported');
+                verifyMetadata(str_contains($result['errors']['geographical_divisions'] ?? '', 'Regions not stored, 1 clash(es)') && str_contains($result['errors']['geographical_divisions'], 'metadata --force'), 'A geography conflict was not reported');
                 $geoWrites = array_filter($trace->events, fn ($event) => $event[0] === 'sql' && str_contains($event[1], 'geographical_divisions') && str_contains($event[1], 'ON DUPLICATE KEY UPDATE'));
                 verifyMetadata($geoWrites === [], 'A conflicting region was written');
             }

@@ -739,44 +739,44 @@ class CommonService
           // A region the dashboard created from a facility row can share its
           // name and parent with a region the sender carries under another
           // ID. Merging the two cannot keep both the sender's IDs and the
-          // dashboard's references right, so a sync that is not forced leaves
-          // that region, and every region under it, as they are and reports
-          // them. A force sync replaces the table with the sender's IDs.
+          // dashboard's references right, so a sync that is not forced stores
+          // none of the regions and reports the clash. Storing the rest would
+          // move the table's last-updated time past the rows held back, and
+          // the sender's retry would then be skipped as already done. A force
+          // sync replaces the table with the sender's IDs.
           $conflicts = [];
+          $renamedFirst = [];
           if (!$forceSync) {
                foreach ($regions as $id => $region) {
                     $localId = $this->geographyIdByNameAndParent($dbAdapter, $region);
-                    if ($localId !== null) {
-                         $conflicts[$id] = sprintf("'%s' (ID %s) matches region ID %s on this dashboard", $region['geo_name'], $id, $localId);
+                    if ($localId === null) {
+                         continue;
                     }
-               }
-               do {
-                    $added = false;
-                    foreach ($regions as $id => $region) {
-                         if (!isset($conflicts[$id]) && isset($conflicts[(string) $region['geo_parent']])) {
-                              $conflicts[$id] = sprintf("'%s' (ID %s) is under a region that was not stored", $region['geo_name'], $id);
-                              $added = true;
-                         }
+                    // The region holding the name is renamed or moved in this
+                    // same sync, which frees the name: write it first.
+                    $release = $regions[$localId] ?? null;
+                    if ($release !== null && ($release['geo_name'] !== $region['geo_name'] || (string) $release['geo_parent'] !== (string) $region['geo_parent'])) {
+                         $renamedFirst[$localId] = true;
+                         continue;
                     }
-               } while ($added);
-          }
-
-          foreach ($regions as $id => $locationData) {
-               if (isset($conflicts[$id])) {
-                    continue;
+                    $conflicts[] = sprintf("'%s' (ID %s) matches region ID %s on this dashboard", $region['geo_name'], $id, $localId);
                }
-               // WHY: Prevent duplicate errors on (geo_name, geo_parent) while keeping data current.
-               // geo_id is never changed on an existing row: facilities and
-               // child regions point at it.
-               self::upsert($dbAdapter, 'geographical_divisions', $locationData, ['geo_id']);
           }
 
           if ($conflicts !== []) {
                throw new RuntimeException(sprintf(
-                    '%d region(s) not stored: %s. Run a force sync of metadata from the sender (php bin/smart-connect/sync.php metadata --force) to replace the regions with its IDs.',
+                    'Regions not stored, %d clash(es): %s. Run a force sync of metadata from the sender (php bin/smart-connect/sync.php metadata --force) to replace the regions with its IDs.',
                     count($conflicts),
                     implode('; ', array_slice($conflicts, 0, 3))
                ));
+          }
+
+          $ordered = array_replace(array_intersect_key($regions, $renamedFirst), $regions);
+          foreach ($ordered as $locationData) {
+               // WHY: Prevent duplicate errors on (geo_name, geo_parent) while keeping data current.
+               // geo_id is never changed on an existing row: facilities and
+               // child regions point at it.
+               self::upsert($dbAdapter, 'geographical_divisions', $locationData, ['geo_id']);
           }
      }
 
