@@ -600,6 +600,14 @@ class CommonService
                if (empty($apiData->$table)) {
                     continue;
                }
+               // Facilities point at regions, and the facility import creates
+               // a region it cannot find. After the geography of this sync was
+               // refused, that would store regions under IDs the sender does
+               // not use and move the table past the rows the sender resends.
+               if ($table === 'facility_details' && isset($syncErrors['geographical_divisions'])) {
+                    $syncErrors[$table] = 'Not stored, because the regions in this sync were not stored. Fix those first.';
+                    continue;
+               }
                try {
                     $payload = $apiData->$table;
                     if (!$this->shouldSyncMetadata($table, $payload->lastModifiedTime ?? null, $forceSync)) {
@@ -744,22 +752,15 @@ class CommonService
           // move the table's last-updated time past the rows held back, and
           // the sender's retry would then be skipped as already done. A force
           // sync replaces the table with the sender's IDs.
+          // A region renamed in the same sync can free a name another region
+          // takes. That also counts as a clash: the force sync settles it.
           $conflicts = [];
-          $renamedFirst = [];
           if (!$forceSync) {
                foreach ($regions as $id => $region) {
                     $localId = $this->geographyIdByNameAndParent($dbAdapter, $region);
-                    if ($localId === null) {
-                         continue;
+                    if ($localId !== null) {
+                         $conflicts[] = sprintf("'%s' (ID %s) matches region ID %s on this dashboard", $region['geo_name'], $id, $localId);
                     }
-                    // The region holding the name is renamed or moved in this
-                    // same sync, which frees the name: write it first.
-                    $release = $regions[$localId] ?? null;
-                    if ($release !== null && ($release['geo_name'] !== $region['geo_name'] || (string) $release['geo_parent'] !== (string) $region['geo_parent'])) {
-                         $renamedFirst[$localId] = true;
-                         continue;
-                    }
-                    $conflicts[] = sprintf("'%s' (ID %s) matches region ID %s on this dashboard", $region['geo_name'], $id, $localId);
                }
           }
 
@@ -771,8 +772,7 @@ class CommonService
                ));
           }
 
-          $ordered = array_replace(array_intersect_key($regions, $renamedFirst), $regions);
-          foreach ($ordered as $locationData) {
+          foreach ($regions as $locationData) {
                // WHY: Prevent duplicate errors on (geo_name, geo_parent) while keeping data current.
                // geo_id is never changed on an existing row: facilities and
                // child regions point at it.
