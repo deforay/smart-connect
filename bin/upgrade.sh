@@ -575,6 +575,14 @@ upgrade_instance() {
     mkdir -p "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
     chmod 700 "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"
     find "$BACKUP_ROOT" -type f ! -perm 600 -exec chmod 600 {} + 2>/dev/null
+    # A volume that ignores modes (such as a CIFS mount) would leave them open.
+    local dir
+    for dir in "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"; do
+        if [ "$(stat -c %a "$dir" 2>/dev/null)" != "700" ]; then
+            fail "${dir} cannot be made readable by root only, so no backup is written there. Check how ${BACKUP_ROOT} is mounted."
+            return 1
+        fi
+    done
 
     # The deploy rewrites tracked files under config/autoload, so this tarball is
     # taken on every run regardless of -b. It is a few kilobytes.
