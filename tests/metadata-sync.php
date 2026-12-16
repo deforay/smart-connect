@@ -24,6 +24,7 @@ namespace {
         public ?string $failTable = null;
         public bool $failFacilityRow = false;
         public bool $unwrittenFacility = false;
+        public bool $geoConflict = false;
         public ?string $localTimestamp = null;
         public array $templates = [];
     }
@@ -36,9 +37,11 @@ namespace {
         public function execute($parameters = null)
         {
             $this->trace->events[] = ['sql', $this->getSql()];
-            return new class($this->trace->existing) {
-                public function __construct(private bool $existing) {}
-                public function current(): array|false { return $this->existing ? ['id' => 1] : false; }
+            // geoConflict: another region already has this name and parent.
+            $conflict = $this->trace->geoConflict && str_starts_with(ltrim($this->getSql()), 'SELECT') && str_contains($this->getSql(), 'geographical_divisions');
+            return new class($this->trace->existing, $conflict) {
+                public function __construct(private bool $existing, private bool $conflict = false) {}
+                public function current(): array|false { return $this->conflict ? ['geo_id' => 99] : ($this->existing ? ['id' => 1] : false); }
                 public function getGeneratedValue(): int { return 1; }
             };
         }
@@ -156,7 +159,7 @@ namespace {
 
     $traces = [];
     try {
-        foreach (['insert', 'update', 'older', 'equal', 'missing-local', 'missing-remote', 'force', 'failure', 'facility-failure', 'alias', 'both-aliases', 'unknown', 'empty', 'empty-tables', 'blank-locations', 'named-locations', 'unwritten-facility'] as $scenario) {
+        foreach (['insert', 'update', 'older', 'equal', 'missing-local', 'missing-remote', 'force', 'failure', 'facility-failure', 'alias', 'both-aliases', 'unknown', 'empty', 'empty-tables', 'blank-locations', 'named-locations', 'unwritten-facility', 'geo-conflict'] as $scenario) {
             $data = $payload;
             $trace = new MetadataTrace();
             $trace->templates = $templates;
@@ -197,11 +200,12 @@ namespace {
                 unset($facility);
             }
             if ($scenario === 'unwritten-facility') { $trace->unwrittenFacility = true; }
+            if ($scenario === 'geo-conflict') { $trace->geoConflict = true; }
 
             file_put_contents($root . '/upload.json', json_encode(['timestamp' => ['timestamp' => 1], 'data' => $data]));
             $_FILES['referenceFile'] = ['name' => 'reference.json', 'tmp_name' => $root . '/upload.json'];
             $result = (new MetadataService($trace))->saveVlsmMetadataFromAPI([]);
-            $partial = in_array($scenario, ['failure', 'facility-failure', 'unknown', 'both-aliases', 'unwritten-facility'], true);
+            $partial = in_array($scenario, ['failure', 'facility-failure', 'unknown', 'both-aliases', 'unwritten-facility', 'geo-conflict'], true);
             verifyMetadata($result['status'] === ($partial ? 'partial' : 'success'), 'Incorrect status for ' . $scenario);
             if (in_array($scenario, ['older', 'equal', 'empty'], true)) {
                 verifyMetadata(!array_filter($trace->events, fn ($event) => $event[0] !== 'timestamp'), 'Skipped data caused writes');
@@ -229,6 +233,11 @@ namespace {
             if ($scenario === 'failure') {
                 verifyMetadata(isset($result['errors']['r_vl_test_reasons']), 'Failed table was not reported');
                 verifyMetadata(count($trace->events) > 50, 'Failure stopped subsequent tables');
+            }
+            if ($scenario === 'geo-conflict') {
+                verifyMetadata(str_contains($result['errors']['geographical_divisions'] ?? '', '1 region(s) not stored') && str_contains($result['errors']['geographical_divisions'], 'metadata --force'), 'A geography conflict was not reported');
+                $geoWrites = array_filter($trace->events, fn ($event) => $event[0] === 'sql' && str_contains($event[1], 'geographical_divisions') && str_contains($event[1], 'ON DUPLICATE KEY UPDATE'));
+                verifyMetadata($geoWrites === [], 'A conflicting region was written');
             }
             if ($scenario === 'facility-failure') {
                 verifyMetadata(str_contains($result['errors']['facility_details'], 'Rows total: 2, inserted: 1, errors: 1'), 'Facility row accounting changed');
@@ -269,7 +278,7 @@ namespace {
             $traces[$scenario] = ['response' => $result, 'events' => $trace->events];
         }
         if (isset($argv[1])) { file_put_contents($argv[1], json_encode($traces, JSON_PRETTY_PRINT)); }
-        echo "Metadata synchronization checks passed for 17 scenarios across 20 tables.\n";
+        echo "Metadata synchronization checks passed for 18 scenarios across 20 tables.\n";
     } finally {
         foreach (glob($root . '/vlsm-reference/*') as $file) { unlink($file); }
         if (is_file($root . '/upload.json')) { unlink($root . '/upload.json'); }
