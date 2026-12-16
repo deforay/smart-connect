@@ -600,17 +600,17 @@ class CommonService
                if (empty($apiData->$table)) {
                     continue;
                }
-               // Facilities point at regions, and the facility import creates
-               // a region it cannot find. After the geography of this sync was
-               // refused, that would store regions under IDs the sender does
-               // not use and move the table past the rows the sender resends.
-               if ($table === 'facility_details' && isset($syncErrors['geographical_divisions'])) {
-                    $syncErrors[$table] = 'Not stored, because the regions in this sync were not stored. Fix those first.';
-                    continue;
-               }
                try {
                     $payload = $apiData->$table;
                     if (!$this->shouldSyncMetadata($table, $payload->lastModifiedTime ?? null, $forceSync)) {
+                         continue;
+                    }
+                    // Facilities point at regions, and the facility import creates
+                    // a region it cannot find. After the geography of this sync was
+                    // refused, that would store regions under IDs the sender does
+                    // not use and move the table past the rows the sender resends.
+                    if ($table === 'facility_details' && isset($syncErrors['geographical_divisions'])) {
+                         $syncErrors[$table] = 'Not stored, because the regions in this sync were not stored. Fix those first.';
                          continue;
                     }
                     $this->syncMetadataTable($table, $payload, $definition, $gateways, $dbAdapter, $forceSync);
