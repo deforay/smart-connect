@@ -17,7 +17,6 @@ class UsersController extends AbstractAppController
         $this->setAcl($acl);
         $this->userService = $userService;
         $this->commonService = $commonService;
-        $this->orgService = $orgService;
     }
 
     public function indexAction()
