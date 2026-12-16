@@ -569,6 +569,15 @@ upgrade_instance() {
     say info "Currently at: $(installed_ref)"
 
     # --- backups ------------------------------------------------------------
+    # A link here could be swapped through a folder another account controls,
+    # so the backup folders must be real folders.
+    local dir
+    for dir in "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"; do
+        if [ -L "$dir" ]; then
+            fail "${dir} is a link. Backups are written only to a real folder owned by root. Replace the link with a folder."
+            return 1
+        fi
+    done
     # The dumps are not encrypted and hold the whole database, and the config
     # archive holds its credentials: root only. Earlier runs left them readable
     # by every account on the machine, so their modes are corrected too.
@@ -577,10 +586,8 @@ upgrade_instance() {
     find "$BACKUP_ROOT" -type f ! -perm 600 -exec chmod 600 {} + 2>/dev/null
     # A volume that ignores modes (such as a CIFS mount) would leave them open,
     # and a folder another account owns can be opened again by that account.
-    # stat -L checks the folder a link points to, which chmod changed.
-    local dir
     for dir in "$BACKUP_ROOT" "$BACKUP_ROOT/db" "$BACKUP_ROOT/config"; do
-        if [ "$(stat -L -c '%a %u' "$dir" 2>/dev/null)" != "700 0" ]; then
+        if [ "$(stat -c '%a %u' "$dir" 2>/dev/null)" != "700 0" ]; then
             fail "${dir} must be owned by root and readable by root only, so no backup is written there. Check its owner and how ${BACKUP_ROOT} is mounted."
             return 1
         fi
