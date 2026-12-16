@@ -28,11 +28,28 @@ namespace {
         public array $templates = [];
     }
 
+    // Prepared statements (upserts and lookups) are recorded like query() calls
+    // instead of running against the empty SQLite database.
+    final class MetadataStatement extends \Laminas\Db\Adapter\Driver\Pdo\Statement
+    {
+        public function __construct(private MetadataTrace $trace) {}
+        public function execute($parameters = null)
+        {
+            $this->trace->events[] = ['sql', $this->getSql()];
+            return new class($this->trace->existing) {
+                public function __construct(private bool $existing) {}
+                public function current(): array|false { return $this->existing ? ['id' => 1] : false; }
+                public function getGeneratedValue(): int { return 1; }
+            };
+        }
+    }
+
     final class MetadataAdapter extends Adapter
     {
         public function __construct(private MetadataTrace $trace)
         {
             parent::__construct(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
+            $this->getDriver()->registerStatementPrototype(new MetadataStatement($trace));
         }
 
         public function query($sql, $parametersOrQueryMode = self::QUERY_MODE_PREPARE, ?ResultSetInterface $resultPrototype = null)
@@ -215,6 +232,30 @@ namespace {
             }
             if ($scenario === 'facility-failure') {
                 verifyMetadata(str_contains($result['errors']['facility_details'], 'Rows total: 2, inserted: 1, errors: 1'), 'Facility row accounting changed');
+            }
+            $geoTruncated = in_array(['sql', 'TRUNCATE TABLE `geographical_divisions`'], $trace->events, true);
+            if (!empty($data['forceSync'])) {
+                verifyMetadata($geoTruncated, 'Force sync must replace geography');
+            } else {
+                // A sync that is not forced carries only changed rows: emptying
+                // the table would delete every region that did not change.
+                verifyMetadata(!$geoTruncated, 'A sync that is not forced emptied geography in ' . $scenario);
+            }
+            $sentIds = [];
+            foreach ($data['facility_details']['tableData'] ?? [] as $facilityRow) {
+                foreach (['facility_state_id', 'facility_district_id'] as $idColumn) {
+                    if (isset($facilityRow[$idColumn])) { $sentIds[] = (string) $facilityRow[$idColumn]; }
+                }
+            }
+            foreach ($trace->events as $event) {
+                if (($event[0] ?? null) !== 'LocationDetailsTable' || ($event[1] ?? null) !== 'insertOrUpdate') { continue; }
+                $location = $event[2][0];
+                verifyMetadata($location['geo_parent'] !== null && $location['geo_parent'] !== '', 'A region was stored without a parent in ' . $scenario);
+                verifyMetadata(!in_array((string) $location['geo_name'], $sentIds, true), 'A location ID was stored as a region name in ' . $scenario);
+            }
+            if ($scenario === 'insert') {
+                $created = array_filter($trace->events, fn ($event) => ($event[0] ?? null) === 'LocationDetailsTable' && ($event[2][0] ?? null) === ['geo_parent' => 0, 'geo_name' => 'Example']);
+                verifyMetadata($created !== [], 'A province with an unknown ID was not created from its name');
             }
             verifyMetadata(glob($root . '/vlsm-reference/*') === [], 'Uploaded fixture was not removed');
             $traces[$scenario] = ['response' => $result, 'events' => $trace->events];

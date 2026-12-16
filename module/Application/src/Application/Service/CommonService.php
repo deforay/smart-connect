@@ -657,7 +657,7 @@ class CommonService
      private function syncMetadataTable(string $table, object $payload, array $definition, array $gateways, Adapter $dbAdapter, bool $forceSync): void
      {
           if ($table === 'geographical_divisions') {
-               $this->syncMetadataGeography($payload, $dbAdapter);
+               $this->syncMetadataGeography($payload, $dbAdapter, $forceSync);
                return;
           }
           if ($table === 'facility_details') {
@@ -711,11 +711,17 @@ class CommonService
           }
      }
 
-     private function syncMetadataGeography(object $payload, Adapter $dbAdapter): void
+     private function syncMetadataGeography(object $payload, Adapter $dbAdapter, bool $forceSync): void
      {
-          $rQueryStr = 'SET FOREIGN_KEY_CHECKS=0; ALTER TABLE `geographical_divisions` DISABLE KEYS';
-          $dbAdapter->query($rQueryStr, $dbAdapter::QUERY_MODE_EXECUTE);
-          $dbAdapter->query('TRUNCATE TABLE `geographical_divisions`', $dbAdapter::QUERY_MODE_EXECUTE);
+          // WHY: Only a force sync sends the whole table. Any other sync sends
+          // only the rows that changed since the last one, so emptying the
+          // table first would delete every region that did not change, and
+          // with it the province and district of most facilities.
+          if ($forceSync) {
+               $rQueryStr = 'SET FOREIGN_KEY_CHECKS=0; ALTER TABLE `geographical_divisions` DISABLE KEYS';
+               $dbAdapter->query($rQueryStr, $dbAdapter::QUERY_MODE_EXECUTE);
+               $dbAdapter->query('TRUNCATE TABLE `geographical_divisions`', $dbAdapter::QUERY_MODE_EXECUTE);
+          }
 
           foreach ((array)$payload->tableData as $row) {
                $lData = (array)$row;
@@ -774,17 +780,34 @@ class CommonService
 
      private function resolveMetadataLocation(mixed $name, mixed $id, mixed $parent, object $locationDb): mixed
      {
-          if (trim($name) === '' && empty($id)) {
+          $trimmedName = trim((string) $name);
+          if ($trimmedName === '' && empty($id)) {
                return $name;
           }
-          $location = !empty($id) ? $id : $name;
-          $existing = $this->checkFacilityStateDistrictDetails(trim($location), $parent);
+          // A district is filed under its province. When the province could not
+          // be resolved there is nowhere to file it, and geo_parent cannot be
+          // empty.
+          if ($parent === null || $parent === '') {
+               return null;
+          }
+          // Geography syncs with the sender's IDs, so a known ID is the answer.
+          if (!empty($id)) {
+               $existing = $this->checkFacilityStateDistrictDetails(trim((string) $id), $parent);
+               if ($existing) {
+                    return $existing['geo_id'];
+               }
+          }
+          // An unknown ID is not a name: never store it as one.
+          if ($trimmedName === '') {
+               return null;
+          }
+          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent);
           if ($existing) {
                return $existing['geo_id'];
           }
           // Upsert before looking up the ID to tolerate an existing name/parent pair.
-          $locationDb->insertOrUpdate(['geo_parent' => $parent, 'geo_name' => trim($location)]);
-          $existing = $this->checkFacilityStateDistrictDetails(trim($location), $parent);
+          $locationDb->insertOrUpdate(['geo_parent' => $parent, 'geo_name' => $trimmedName]);
+          $existing = $this->checkFacilityStateDistrictDetails($trimmedName, $parent);
           return $existing['geo_id'] ?? null;
      }
 
