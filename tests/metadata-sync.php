@@ -238,6 +238,9 @@ namespace {
                 verifyMetadata(str_contains($result['errors']['geographical_divisions'] ?? '', 'Regions not stored, 1 clash(es)') && str_contains($result['errors']['geographical_divisions'], 'metadata --force'), 'A geography conflict was not reported');
                 $geoWrites = array_filter($trace->events, fn ($event) => $event[0] === 'sql' && str_contains($event[1], 'geographical_divisions') && str_contains($event[1], 'ON DUPLICATE KEY UPDATE'));
                 verifyMetadata($geoWrites === [], 'A conflicting region was written');
+                verifyMetadata(str_contains($result['errors']['facility_details'] ?? '', 'regions in this sync were not stored'), 'Facilities were stored after the regions were refused');
+                verifyMetadata(!array_filter($trace->events, fn ($event) => in_array($event[0], ['FacilityTableWithoutCache', 'LocationDetailsTable'], true)), 'Facilities or regions were written after the regions were refused');
+                verifyMetadata(isset($result['errors']) && count($result['errors']) === 2, 'Other reference tables were held back by the region clash');
             }
             if ($scenario === 'facility-failure') {
                 verifyMetadata(str_contains($result['errors']['facility_details'], 'Rows total: 2, inserted: 1, errors: 1'), 'Facility row accounting changed');
