@@ -572,10 +572,11 @@ class CommonService
                'r_vl_art_regimen' => ['service' => 'ArtCodeTable', 'exclude' => ['data_sync']],
                'r_vl_sample_rejection_reasons' => ['service' => 'SampleRejectionReasonTable', 'exclude' => ['data_sync']],
                'r_eid_sample_rejection_reasons' => ['service' => 'EidSampleRejectionReasonTable', 'name' => 'rejection_reason_name', 'id' => 'rejection_reason_id'],
+               'instruments' => ['sqlUpsert' => true, 'encodeJson' => true],
                // Keyed by (instrument_id, config_machine_id), as in the LIS: one
                // id names a different machine in each instrument that uses it.
+               // After instruments, so the rows it replaces can be told apart.
                'instrument_machines' => ['sqlUpsert' => true],
-               'instruments' => ['sqlUpsert' => true, 'encodeJson' => true],
                'r_vl_sample_type' => ['sqlUpsert' => true],
                'r_eid_sample_type' => ['service' => 'EidSampleTypeTable', 'name' => 'sample_name', 'id' => 'sample_id'],
                'r_hepatitis_sample_rejection_reasons' => ['service' => 'HepatitisSampleRejectionReasonTable', 'name' => 'rejection_reason_name', 'id' => 'rejection_reason_id'],
@@ -681,7 +682,43 @@ class CommonService
                     $data = $this->encodeMetadataJsonColumns($data);
                }
                $this->writeMetadataRow($table, $data, $definition, $gateways, $dbAdapter);
+               if ($table === 'instrument_machines') {
+                    $this->dropLegacyMachineRows($data, $dbAdapter);
+               }
           }
+     }
+
+     /**
+      * Remove the rows migration 3.5.4 left for a machine the sender has
+      * just named under its real instrument.
+      *
+      * 3.5.4 renamed the integer config_id to instrument_id and kept the
+      * values, so an old install holds a machine under a number such as 12
+      * that names no instrument. Once the sender stores the same machine id
+      * under a real instrument, the old row is the same machine and would
+      * stay next to it. A row is dropped only when its instrument_id is a
+      * number, names no row in instruments, and differs from the one just
+      * stored: the LIS also uses small numbers as real instrument IDs.
+      */
+     private function dropLegacyMachineRows(array $data, Adapter $dbAdapter): void
+     {
+          $machineId = $data['config_machine_id'] ?? null;
+          $instrumentId = (string) ($data['instrument_id'] ?? '');
+          if ($machineId === null || $machineId === '' || $instrumentId === '') {
+               return;
+          }
+          $dbAdapter->query(
+               "DELETE FROM `instrument_machines`
+                 WHERE `config_machine_id` = ?
+                   AND `instrument_id` <> ?
+                   AND `instrument_id` REGEXP '^[0-9]+$'
+                   AND NOT EXISTS (
+                        SELECT 1 FROM `instruments` i
+                         WHERE CONVERT(i.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci
+                             = CONVERT(`instrument_machines`.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci
+                   )",
+               [$machineId, $instrumentId]
+          );
      }
 
      private function encodeMetadataJsonColumns(array $data): array
@@ -1323,8 +1360,10 @@ class CommonService
       * instrument joins that instrument's machine, or no machine when the
       * dashboard does not have it: taking another instrument's machine could
       * count a sample as POC that is not. A sample with no instrument, as
-      * sent before instrument_id existed, joins one machine with that id, as
-      * the join did when the table held one row per id. A sample row joins at
+      * sent before instrument_id existed, joins the one machine with that id
+      * whose instrument is in the sample's laboratory, else the only machine
+      * with that id. When neither settles it, the sample joins no machine
+      * rather than one chosen by the order of the IDs. A sample row joins at
       * most one machine, so a join can never count a sample twice.
       *
       * The instrument IDs are compared in one collation. Installs differ:
@@ -1342,14 +1381,21 @@ class CommonService
           $m = "`$machine`";
           $s = "`$sample`";
 
-          $instrument = "CONVERT($s.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci";
+          $gc = static fn(string $column): string => "CONVERT($column USING utf8mb4) COLLATE utf8mb4_general_ci";
+          $instrument = $gc("$s.`instrument_id`");
 
           return new \Laminas\Db\Sql\Expression(
                "$m.`config_machine_id` = $s.`import_machine_name` AND ("
-               . "($instrument <> '' AND CONVERT($m.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci = $instrument)"
-               . " OR (COALESCE($s.`instrument_id`, '') = '' AND $m.`instrument_id` = ("
-               . "SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name`)))"
+               . "($instrument <> '' AND " . $gc("$m.`instrument_id`") . " = $instrument)"
+               . " OR (COALESCE($s.`instrument_id`, '') = '' AND $m.`instrument_id` = COALESCE("
+               // The one machine with that id whose instrument is in the sample's laboratory,
+               . "(SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
+               . " JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name` AND i.`lab_id` = $s.`lab_id`"
+               . " HAVING COUNT(*) = 1),"
+               // else the only machine with that id anywhere. Otherwise none.
+               . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1))))"
           );
      }
 
