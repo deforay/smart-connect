@@ -2422,29 +2422,30 @@ class EidSampleTable extends AbstractTableGateway
             // One machine id names a different machine in each instrument.
             ->group(array('icm.instrument_id', 'icm.config_machine_id'));
         if (isset($params['flag']) && $params['flag'] == 'poc') {
-            // icm is joined above. Joining it again under the same alias
-            // failed the query.
-            $queryStr = $queryStr->where(array('icm.poc_device' => 'yes'));
+            $queryStr = $queryStr->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
 
         // The same laboratories as the other panels of the dashboard: the
         // requested ones, else a non-admin's mapped facilities, else none.
         $labIds = $this->scopedLabIds($params, $sql);
+        if ($labIds === []) {
+            // No laboratory in scope. lab_id 0 is a stored value, so an
+            // IN (0) would still match samples.
+            return [];
+        }
         if ($labIds !== null) {
-            $queryStr = $queryStr->where(['eid.lab_id' => $labIds === [] ? [0] : $labIds]);
+            $queryStr = $queryStr->where(['eid.lab_id' => $labIds]);
         }
 
         // The period the dashboard asks for, as the monthly panels use it.
-        $fromDate = trim((string) ($params['fromDate'] ?? ''));
-        $toDate = trim((string) ($params['toDate'] ?? ''));
-        if ($fromDate !== '' && $toDate !== '') {
-            $start = strtotime(str_replace(' ', '-', $fromDate));
-            $end = strtotime(str_replace(' ', '-', $toDate));
-            if ($start !== false && $end !== false) {
-                $queryStr->where->greaterThanOrEqualTo('eid.sample_collection_date', date('Y-m-01 00:00:00', $start));
-                $queryStr->where->lessThanOrEqualTo('eid.sample_collection_date', date('Y-m-t 23:59:59', $end));
-            }
+        // Without one the query would read the whole EID history.
+        $start = strtotime(str_replace(' ', '-', trim((string) ($params['fromDate'] ?? ''))));
+        $end = strtotime(str_replace(' ', '-', trim((string) ($params['toDate'] ?? ''))));
+        if (trim((string) ($params['fromDate'] ?? '')) === '' || trim((string) ($params['toDate'] ?? '')) === '' || $start === false || $end === false) {
+            return [];
         }
+        $queryStr->where->greaterThanOrEqualTo('eid.sample_collection_date', date('Y-m-01 00:00:00', $start));
+        $queryStr->where->lessThanOrEqualTo('eid.sample_collection_date', date('Y-m-t 23:59:59', $end));
 
         $queryStr = $sql->buildSqlString($queryStr);
         return $this->commonService->cacheQuery($queryStr, $dbAdapter);
@@ -3031,7 +3032,10 @@ class EidSampleTable extends AbstractTableGateway
             $countQuery = $countQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded' OR vl.child_gender = 'Unreported' OR vl.child_gender = 'unreported')");
         }
         if (isset($params['flag']) && $params['flag'] == 'poc') {
-            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+        }
+        if (isset($params['flag']) && $params['flag'] == 'poc') {
+            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
         $countQueryStr = $sql->buildSqlString($countQuery);
         // echo $countQueryStr;die;
@@ -3132,7 +3136,7 @@ class EidSampleTable extends AbstractTableGateway
         }
 
         if (isset($params['flag']) && $params['flag'] == 'poc') {
-            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
         $countQueryStr = $sql->buildSqlString($countQuery);
         // echo $countQueryStr;die;
@@ -3232,7 +3236,7 @@ class EidSampleTable extends AbstractTableGateway
             $countQuery = $countQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded' OR vl.child_gender = 'unreported' OR vl.child_gender = 'Unreported')");
         }
         if (isset($params['flag']) && $params['flag'] == 'poc') {
-            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
 
         $countQueryStr = $sql->buildSqlString($countQuery);
@@ -3335,7 +3339,7 @@ class EidSampleTable extends AbstractTableGateway
         }
 
         if (isset($params['flag']) && $params['flag'] == 'poc') {
-            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
         $countQueryStr = $sql->buildSqlString($countQuery);
         // echo $countQueryStr;die;
@@ -3488,7 +3492,7 @@ class EidSampleTable extends AbstractTableGateway
             $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded' OR vl.child_gender = 'unreported' OR vl.child_gender = 'Unreported')");
         }
         if (isset($parameters['flag']) && $parameters['flag'] == 'poc') {
-            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
 
 
@@ -3647,7 +3651,7 @@ class EidSampleTable extends AbstractTableGateway
                     $countQuery = $countQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
                 }
                 if (isset($params['flag']) && $params['flag'] == 'poc') {
-                    $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+                    $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
                 }
 
 
@@ -3750,7 +3754,7 @@ class EidSampleTable extends AbstractTableGateway
                     $countQuery = $countQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
                 }
                 if (isset($params['flag']) && $params['flag'] == 'poc') {
-                    $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+                    $countQuery = $countQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
                 }
                 $cQueryStr = $sql->buildSqlString($countQuery);
                 // echo $cQueryStr;die;
@@ -3844,7 +3848,7 @@ class EidSampleTable extends AbstractTableGateway
                 $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
             }
             if (isset($params['flag']) && $params['flag'] == 'poc') {
-                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
             }
 
             $sQuery = $sQuery->group(array(new Expression('DATE(sample_collection_date)')));
@@ -3951,7 +3955,7 @@ class EidSampleTable extends AbstractTableGateway
                 $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
             }
             if (isset($params['flag']) && $params['flag'] == 'poc') {
-                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
             }
 
             $sQuery = $sQuery->group(array(new Expression('MONTH(sample_collection_date)')));
@@ -4113,7 +4117,7 @@ class EidSampleTable extends AbstractTableGateway
             $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
         }
         if (isset($parameters['flag']) && $parameters['flag'] == 'poc') {
-            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
 
         //filter end
@@ -4330,7 +4334,7 @@ class EidSampleTable extends AbstractTableGateway
             $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
         }
         if (isset($parameters['flag']) && $parameters['flag'] == 'poc') {
-            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+            $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
         }
 
         if (isset($sWhere) && $sWhere != "") {
@@ -4465,7 +4469,7 @@ class EidSampleTable extends AbstractTableGateway
                 $sQuery = $sQuery->where("(vl.child_gender IS NULL OR vl.child_gender = '' OR vl.child_gender ='Not Recorded' OR vl.child_gender = 'not recorded')");
             }
             if (isset($params['flag']) && $params['flag'] == 'poc') {
-                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'vl'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
+                $sQuery = $sQuery->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', 'eid'), array('poc_device'))->where(array('icm.poc_device' => 'yes'));
             }
             $queryStr = $sql->buildSqlString($sQuery);
             $vlOutComeResult = $this->commonService->cacheQuery($queryStr, $dbAdapter);
