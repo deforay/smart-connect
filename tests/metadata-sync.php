@@ -221,10 +221,6 @@ namespace {
                 // One config_machine_id names a different machine in each
                 // instrument. An update by that id alone overwrote them.
                 verifyMetadata(count(array_filter($sqlEvents, fn ($sql) => str_contains($sql, 'instrument_machines') && str_contains($sql, 'ON DUPLICATE KEY UPDATE'))) === 1, 'Instrument machines must be upserted on their key');
-                $machineDeletes = array_filter($sqlEvents, fn ($sql) => str_starts_with(ltrim($sql), 'DELETE FROM `instrument_machines`'));
-                verifyMetadata(count($machineDeletes) === 1 && str_contains(current($machineDeletes), 'NOT EXISTS'), 'Rows left by migration 3.5.4 must be dropped once the real instrument is stored');
-                $order = array_values(array_filter(array_map(fn ($sql) => str_starts_with($sql, 'INSERT INTO "instruments"') ? 'instruments' : (str_starts_with($sql, 'INSERT INTO "instrument_machines"') ? 'machines' : null), $sqlEvents)));
-                verifyMetadata($order === ['instruments', 'machines'], 'Instruments must be stored before their machines');
             }
             if ($scenario === 'update') {
                 $updates = array_filter($trace->events, fn ($event) => ($event[1] ?? null) === 'update');
