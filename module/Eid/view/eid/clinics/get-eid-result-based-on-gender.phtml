@@ -65,7 +65,7 @@ $(function () {
                      }
               ?>
               {
-                     name:'<?php echo $this->translate($type[$t]); ?>',
+                     name:<?php echo \Application\View\Js::text($this->translate($type[$t])); ?>,
                      data:[<?php
                           foreach($result[$type[$t]] as $key=>$val){
                            ?>

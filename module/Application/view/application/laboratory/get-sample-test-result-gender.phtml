@@ -137,19 +137,19 @@ if (isset($result) && !empty($result)) {
                                         $range = 'nd';
                                     }
                         ?> {
-                                name: '<?php echo $this->translate($key . "(" . $gender[$i] . ")"); ?>',
+                                name: <?php echo \Application\View\Js::text($this->translate($key . "(" . $gender[$i] . ")")); ?>,
                                 data: [<?php
                                         foreach ($condition as $count) {
                                             echo $count . ",";
                                         }
                                         ?>],
-                                stack: '<?php echo $this->escapeHtml($gender[$i]); ?>',
+                                stack: <?php echo \Application\View\Js::value($this->escapeHtml($gender[$i])); ?>,
                                 <?php if (strpos($key, '< 1000') !== false) { ?>
-                                    color: '<?php echo $this->escapeHtml($less1000[$gender[$i]]); ?>'
+                                    color: <?php echo \Application\View\Js::value($this->escapeHtml($less1000[$gender[$i]])); ?>
                                 <?php
                                     } else if (strpos($key, '>= 1000') !== false) {
                                 ?>
-                                    color: '<?php echo $this->escapeHtml($more1000[$gender[$i]]); ?>'
+                                    color: <?php echo \Application\View\Js::value($this->escapeHtml($more1000[$gender[$i]])); ?>
                                 <?php } else { ?>
                                     color: 'red'
                                 <?php } ?>
@@ -199,3 +199,4 @@ if (isset($result) && !empty($result)) {
             ]
         });
     });
+</script>

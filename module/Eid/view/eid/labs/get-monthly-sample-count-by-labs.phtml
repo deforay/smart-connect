@@ -122,7 +122,7 @@ if (isset($result['sampleName']) && !empty($result['sampleName'])) {
                     foreach ($result['sampleName'] as $key => $condition) {
 
                 ?> {
-                            name: '<?php echo $this->translate($key); ?>',
+                            name: <?php echo \Application\View\Js::text($this->translate($key)); ?>,
                             data: [<?php
                                     foreach ($condition as $count) {
                                         echo '{y:' . $count . ',url:"/eid/labs/samples-tested-lab?"},';

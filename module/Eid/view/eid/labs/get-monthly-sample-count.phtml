@@ -113,7 +113,7 @@ if (isset($result['eidResult']) && !empty($result['eidResult'])) {
                                     $range = 'nd';
                                 }
                         ?> {
-                            name: '<?php echo $this->translate($key); ?>',
+                            name: <?php echo \Application\View\Js::text($this->translate($key)); ?>,
                             <?php $color = ($key == 'Positive') ? '#ff1900' : (($key == 'Negative') ? '#60d18f' : ''); ?>
                             color: <?php echo \Application\View\Js::value($color); ?>,
                             data: [<?php

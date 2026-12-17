@@ -25,7 +25,7 @@ if (isset($result[$params['age']['ageName']]) && !empty($result[$params['age']['
             exporting: {
                 chartOptions: {
                     subtitle: {
-                        text: '<?php echo $this->translate('Samples Tested based on ' . $params['age']['ageName']); ?>',
+                        text: <?php echo \Application\View\Js::text($this->translate('Samples Tested based on ' . $params['age']['ageName'])); ?>,
                     }
                 }
             },

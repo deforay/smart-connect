@@ -69,10 +69,10 @@
                                     }
                                     $code = implode("", $codeGenerate);
                         ?> {
-                                    name: '<?php echo $this->translate($code); ?>',
+                                    name: <?php echo \Application\View\Js::text($this->translate($code)); ?>,
                                     y: <?php echo $result[0][$key]; ?>,
                                     number: <?php echo $result[0][$key]; ?>,
-                                    myData: '<?php echo $this->translate(str_replace("_", " ", $key)); ?>'
+                                    myData: <?php echo \Application\View\Js::text($this->translate(str_replace("_", " ", $key))); ?>
                                 },
                     <?php
                                 }

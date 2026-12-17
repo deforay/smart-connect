@@ -8,7 +8,7 @@ $(function () {
             type: 'column'
        },
        title: {
-            text: '<?php echo $this->translate($heading); ?>'
+            text: <?php echo \Application\View\Js::text($this->translate($heading)); ?>
        },
        credits: {
               enabled: false
@@ -49,7 +49,7 @@ $(function () {
               foreach($result['sample'] as $key=>$condition){
               ?>
               {
-              name:'<?php echo $this->translate($key);?>',
+              name:<?php echo \Application\View\Js::text($this->translate($key)); ?>,
               data:[<?php
                   foreach($condition as $count){
                      echo '{y:'.$count.'},';

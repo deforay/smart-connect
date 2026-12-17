@@ -47,7 +47,7 @@
               foreach($result['rslt'] as $key=>$condition){
               ?>
               {
-              name:'<?php echo $this->translate($key);?>',
+              name:<?php echo \Application\View\Js::text($this->translate($key)); ?>,
               data:[<?php
                   foreach($condition as $count){
                      echo '{y:'.$count.'},';

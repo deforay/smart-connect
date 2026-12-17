@@ -69,7 +69,7 @@ $more1000 = array('DBS' => '#ff1900', 'Others' => '#F2786D');
                     if (isset($result[$sample['sample_name']]) && !empty($result[$sample['sample_name']])) {
                         foreach ($result[$sample['sample_name']] as $key => $condition) {
                 ?> {
-                                name: '<?php echo $this->translate(sprintf($sample['sample_name'] . " - " . $key)); ?>',
+                                name: <?php echo \Application\View\Js::text($this->translate(sprintf($sample['sample_name'] . " - " . $key))); ?>,
                                 <?php if (array_sum($condition) == 0) { ?> visible: false,
                                 <?php } ?>
                                 data: [<?php

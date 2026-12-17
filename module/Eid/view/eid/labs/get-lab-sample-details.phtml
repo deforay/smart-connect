@@ -38,10 +38,10 @@
               foreach($result as $key=>$lab){
                   ?>
                   {
-                    name:'<?php echo $this->translate($key); ?>',
+                    name:<?php echo \Application\View\Js::text($this->translate($key)); ?>,
                     y:<?php echo $result[$key];?>,
                     number:<?php echo $result[$key];?>,
-                    myData:'<?php echo $this->translate($key); ?>'
+                    myData:<?php echo \Application\View\Js::text($this->translate($key)); ?>
                   },
                   <?php
               }

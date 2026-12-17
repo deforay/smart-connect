@@ -103,7 +103,7 @@ if (isset($result['sampleName']) && !empty($result['sampleName'])) {
                         if (isset($result['sampleName']) && !empty($result['sampleName'])) {
                             foreach ($result['sampleName'] as $key => $condition) {
                         ?> {
-                            name: '<?php echo $this->translate($key); ?>',
+                            name: <?php echo \Application\View\Js::text($this->translate($key)); ?>,
                             <?php if (strpos($key, '>') !== false) { ?>
                                 color: '#ff1900',
                             <?php } else if (strpos($key, '<') !== false) { ?>
