@@ -657,7 +657,7 @@ foreach ($sampleType as $samples) {
         var sampleTypeId = $("#sampleTypeId").val();
         var age = $("#age").val();
         var gender = $("#gender").val();
-        window.open('/clinics/samples-test-reason?clinic=' + clinic + '&dRange=' + dateRange + '&r=' + reason + '&rlt=' + testResult + '&sTyp=' + sampleTypeId + '&adhr=' + adherence + '&age=' + age + '&gd=' + gender, '_blank');
+        window.open('/clinics/samples-test-reason?clinic=' + clinic + '&dRange=' + dateRange + '&r=' + encodeURIComponent(reason) + '&rlt=' + testResult + '&sTyp=' + sampleTypeId + '&adhr=' + adherence + '&age=' + age + '&gd=' + gender, '_blank');
     }
 
     function selectDistrictName() {

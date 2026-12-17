@@ -48,7 +48,7 @@
                 point: {
                     events: {
                         click: function(e) {
-                            doSamplesTestReasonRedirect(this.name);
+                            doSamplesTestReasonRedirect(this.code);
                             e.preventDefault();
                         }
                     }
@@ -61,6 +61,7 @@
                                     foreach ($result[$reason['test_reason_name']] as $resultTotal) {
                         ?> {
                                         name: <?php echo \Application\View\Js::text(ucwords(($reason['test_reason_code']))); ?>,
+                                        code: <?php echo \Application\View\Js::value(ucwords(($reason['test_reason_code']))); ?>,
                                         <?php if ($resultTotal['total'] == 0) { ?> visible: false,
                                         <?php } ?>
                                         y: <?php echo $resultTotal['total']; ?>,

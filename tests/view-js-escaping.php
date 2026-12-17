@@ -24,6 +24,7 @@ $check(!str_contains($value, "'") && !str_contains($value, '<') && !str_contains
 $check(json_decode($value) === $name, 'Js::value does not decode back to the name');
 $text = Js::text('<a href="javascript:alert(1)">x</a>');
 $check(json_decode($text) === '&lt;a href=&quot;javascript:alert(1)&quot;&gt;x&lt;/a&gt;', "Js::text does not HTML-escape: $text");
+$check(Js::text("O'Neil & Sons") === '"O\u0026#39;Neil \u0026amp; Sons"', 'Js::text does not use the apostrophe entity Highcharts 8 decodes: ' . Js::text("O'Neil & Sons"));
 $check(Js::value("bad \xB1 byte") === '"bad \\ufffd byte"', 'Js::value drops a name with a bad UTF-8 byte');
 $check(Js::value(5) === '5' && Js::value(null) === 'null' && Js::value(['a', 1]) === '["a",1]', 'Js::value changes numbers, null or arrays');
 

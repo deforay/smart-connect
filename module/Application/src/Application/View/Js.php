@@ -32,6 +32,9 @@ final class Js
     /** Text a chart or the page shows, HTML-escaped, as a JavaScript string. */
     public static function text(mixed $value): string
     {
-        return self::value(htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        // Highcharts 8 turns &#39; back into an apostrophe, not &#039;.
+        $html = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return self::value(str_replace('&#039;', '&#39;', $html));
     }
 }
