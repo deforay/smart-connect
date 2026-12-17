@@ -1330,6 +1330,28 @@ class CommonService
      }
 
      /**
+      * Whether an error comes from the record itself, so storing it again
+      * would fail the same way: an integrity error such as a duplicate key
+      * (SQLSTATE class 23), a data error such as a bad date (class 22), or a
+      * value PHP could not bind. A lock wait, a deadlock or a lost connection
+      * is not one of these, and the batch is sent again for it.
+      */
+     public static function isRecordError(Throwable $e): bool
+     {
+         if ($e instanceof \TypeError || $e instanceof \ValueError) {
+             return true;
+         }
+         for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+             if ($cause instanceof \PDOException) {
+                 $state = (string) ($cause->errorInfo[0] ?? $cause->getCode());
+                 return str_starts_with($state, '22') || str_starts_with($state, '23');
+             }
+         }
+
+         return false;
+     }
+
+     /**
       * Put the credential's laboratory on an incoming record.
       *
       * v2 authenticates a bearer token and then ingested every field straight

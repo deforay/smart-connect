@@ -3,6 +3,7 @@
 namespace Application\Service;
 
 use Exception;
+use App\Log\AppLogger;
 use JsonMachine\Items;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
@@ -1203,24 +1204,53 @@ class SampleService
 
             $numRows = $counter = 0;
             $currentDateTime = CommonService::getDateTime();
+            $rejected = [];
+            $firstError = $heartbeatError = null;
             foreach ($apiData as $rowData) {
                 $counter++;
                 $data = CommonService::updateMatchingKeysOnly($localDbFieldArray, (array)$rowData);
                 $data = CommonService::applyCredentialIdentity($data, $credential, 'vl');
+                // Only an error in the record itself is skipped. Anything
+                // else, such as a lock wait timeout, fails the request below
+                // so the sender sends the batch again rather than moving past
+                // a record that was never stored.
                 try {
-
                     $id = $sampleDb->insertOrUpdate($data);
-                    if (false !== $id && !empty($id) && is_numeric($id)) {
+                } catch (\Throwable $e) {
+                    if (!CommonService::isRecordError($e)) {
+                        throw $e;
+                    }
+                    $firstError ??= $e->getMessage();
+                    $rejected[] = (string) ($data['sample_code'] ?? '');
+                    continue;
+                }
+                $numRows++;
+
+                // The record is stored already, so a failure here must not
+                // count it as rejected.
+                if (false !== $id && !empty($id) && is_numeric($id)) {
+                    try {
                         $this->apiTrackerTable->updateFacilityAttributes(
                             $data['facility_id'],
                             $currentDateTime,
                             $source
                         );
+                    } catch (\Throwable $e) {
+                        $heartbeatError ??= $e->getMessage();
                     }
-                    $numRows++;
-                } catch (Exception $e) {
-                    error_log($e->getFile() . ":" . $e->getLine() . " -" . $e->getMessage());
                 }
+            }
+
+            if ($rejected !== []) {
+                AppLogger::logError('VL records not stored', [
+                    'rejected' => count($rejected),
+                    'received' => $counter,
+                    'sample_codes' => array_slice($rejected, 0, 20),
+                    'first_error' => $firstError,
+                ]);
+            }
+            if ($heartbeatError !== null) {
+                AppLogger::logWarning('VL facility last-seen time not updated', ['error' => $heartbeatError]);
             }
 
             $this->lastRecordCounts = ['received' => $counter, 'processed' => $numRows];
@@ -1250,8 +1280,13 @@ class SampleService
             if (is_readable($fileName)) {
                 unlink($fileName);
             }
+            // Success on the wire whenever the batch arrived, because a
+            // rejected record can never store and failing the batch for it
+            // would resend the same window on every run. v2 says 'partial',
+            // which its envelope sends as success with partial: true. v1
+            // senders read the status alone, so they get 'success'.
             return array(
-                'status'    => 'success',
+                'status'    => $status === 'success' || $credential === null ? 'success' : 'partial',
                 'message'   => $numRows . ' uploaded successfully',
             );
         } catch (Exception $exc) {
