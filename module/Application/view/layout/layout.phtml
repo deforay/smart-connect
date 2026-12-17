@@ -545,7 +545,7 @@ if (isset($acl) && $acl->isAllowed($role, 'Application\Controller\LogsController
             <?php
             if (isset($container->alertMsg) && $container->alertMsg != "") {
                 ?>
-                alert(<?php echo \Application\View\Js::text($this->translate($container->alertMsg)); ?>);
+                alert(<?php echo \Application\View\Js::value($this->translate($container->alertMsg)); ?>);
                 <?php
                 $container->alertMsg = "";
                 unset($container->alertMsg);
