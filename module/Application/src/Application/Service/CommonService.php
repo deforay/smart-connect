@@ -1325,8 +1325,8 @@ class CommonService
       * count a sample as POC that is not. A sample with no instrument, as
       * sent before instrument_id existed, joins the one machine with that id
       * whose instrument is in the sample's laboratory, else the only machine
-      * with that id whose instrument the dashboard knows, else the only
-      * machine with that id. When none settles it, the sample joins no machine
+      * with that id when its instrument is in no other laboratory. When
+      * neither settles it, the sample joins no machine
       * rather than one chosen by the order of the IDs. A sample row joins at
       * most one machine, so a join can never count a sample twice.
       *
@@ -1359,15 +1359,9 @@ class CommonService
                . " JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
                . " WHERE im.`config_machine_id` = $s.`import_machine_name` AND i.`lab_id` = $s.`lab_id`"
                . " HAVING COUNT(*) = 1),"
-               // else the only machine with that id whose instrument the
-               // dashboard knows, which passes over a row migration 3.5.4
-               // left under an old number,
-               . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
-               . " JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1 AND SUM($otherLab) = 0),"
-               // else the only machine with that id at all. Otherwise none.
-               // Neither fallback takes a machine whose instrument is in
-               // another laboratory than the sample's.
+               // else the only machine with that id at all, unless its
+               // instrument is in another laboratory than the sample's.
+               // Otherwise none: a guess could count a sample on the wrong machine.
                . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
                . " LEFT JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
                . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1 AND SUM($otherLab) = 0))))"
