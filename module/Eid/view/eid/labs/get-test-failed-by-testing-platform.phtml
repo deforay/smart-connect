@@ -11,23 +11,12 @@
                 text: '<?php echo $this->translate('Failed Tests By Testing Platform'); ?>'
             },
             xAxis: {
-                categories: [
-                    <?php 
-                    $data ='';
-                                if (isset($result) && !empty($result)) {
-                                    foreach ($result as $res) {
-                                        echo "'" . $res['config_machine_name'] . "',";
-                                        // array_push($data, $res['total']);
-                                        if($data) {
-                                            $data = $data.','.$res['total'];
-                                        }
-                                        else {
-                                            $data = $res['total'];
-                                        }
-                                    }
-                                }
-                    ?>
-                ],
+                // Machine names come from remote laboratories: encode them
+                // as JSON instead of pasting them into a JavaScript string.
+                categories: <?php echo json_encode(
+                    array_values(array_map(static fn($res) => (string) ($res['config_machine_name'] ?? ''), (array) ($result ?? []))),
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                ); ?>,
                 crosshair: true
             },
             yAxis: {
@@ -81,7 +70,7 @@
             ],
             series: [{
                 "name": "Failed Tests",
-                "data": [<?php echo $data; ?>],
+                "data": <?php echo json_encode(array_values(array_map(static fn($res) => (int) ($res['total'] ?? 0), (array) ($result ?? [])))); ?>,
                 "drilldown": {
                     "color": "#913D88"
                 }

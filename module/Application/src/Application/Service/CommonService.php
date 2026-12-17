@@ -1319,9 +1319,11 @@ class CommonService
       * A laboratory numbers its machines per instrument, so one
       * config_machine_id belongs to a different machine in each instrument
       * that uses it. A sample row names its machine by import_machine_name
-      * and its instrument by instrument_id. The condition takes the machine
-      * of that instrument when there is one. Otherwise, as for rows sent
-      * before instrument_id existed, it takes one machine with that id, as
+      * and its instrument by instrument_id. A sample that names its
+      * instrument joins that instrument's machine, or no machine when the
+      * dashboard does not have it: taking another instrument's machine could
+      * count a sample as POC that is not. A sample with no instrument, as
+      * sent before instrument_id existed, joins one machine with that id, as
       * the join did when the table held one row per id. A sample row joins at
       * most one machine, so a join can never count a sample twice.
       *
@@ -1340,14 +1342,14 @@ class CommonService
           $m = "`$machine`";
           $s = "`$sample`";
 
+          $instrument = "CONVERT($s.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci";
+
           return new \Laminas\Db\Sql\Expression(
-               "$m.`config_machine_id` = $s.`import_machine_name` AND $m.`instrument_id` = COALESCE("
-               . "(SELECT im.`instrument_id` FROM `instrument_machines` im"
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name`"
-               . " AND CONVERT(im.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci"
-               . " = CONVERT($s.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci LIMIT 1),"
-               . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name`))"
+               "$m.`config_machine_id` = $s.`import_machine_name` AND ("
+               . "($instrument <> '' AND CONVERT($m.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci = $instrument)"
+               . " OR (COALESCE($s.`instrument_id`, '') = '' AND $m.`instrument_id` = ("
+               . "SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name`)))"
           );
      }
 
