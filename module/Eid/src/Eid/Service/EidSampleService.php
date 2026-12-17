@@ -3,6 +3,8 @@
 namespace Eid\Service;
 
 use Exception;
+use Throwable;
+use App\Log\AppLogger;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
 use Application\Session\Container;
@@ -147,24 +149,46 @@ class EidSampleService
 
         $numRows = $counter = 0;
         $currentDateTime = CommonService::getDateTime();
+        // One record that will not store must not cost the rest of the batch.
+        // A batch holds up to 5,000 records, and a single duplicate key used to
+        // fail the request, so the sender resent the same batch on every run
+        // and no EID result after it ever arrived.
+        $rejected = [];
+        $firstError = null;
         foreach ($apiData as $rowData) {
             $counter++;
             $data = CommonService::updateMatchingKeysOnly($localDbFieldArray, (array)$rowData);
             $data = CommonService::applyCredentialIdentity($data, $credential, 'eid');
 
-            $id = $sampleDb->insertOrUpdate($data);
-            if (isset($id) && !empty($id) && is_numeric($id)) {
-                $apiTrackDb->updateFacilityAttributes($data['facility_id'], $currentDateTime, $source);
+            try {
+                $id = $sampleDb->insertOrUpdate($data);
+                if (isset($id) && !empty($id) && is_numeric($id)) {
+                    $apiTrackDb->updateFacilityAttributes($data['facility_id'], $currentDateTime, $source);
+                }
+                $numRows++;
+            } catch (Throwable $e) {
+                $firstError ??= $e->getMessage();
+                $rejected[] = (string) ($data['sample_code'] ?? '');
             }
-            $numRows++;
         }
 
+        if ($rejected !== []) {
+            AppLogger::logError('EID records not stored', [
+                'rejected' => count($rejected),
+                'received' => $counter,
+                'sample_codes' => array_slice($rejected, 0, 20),
+                'first_error' => $firstError,
+            ]);
+        }
+
+        // All stored, none stored, or some. The order matters: a batch where
+        // nothing stored also has a difference, and it is a failure.
         if ($counter === $numRows) {
             $status = "success";
-        } elseif ($counter - $numRows != 0) {
-            $status = "partial";
-        } elseif ($numRows == 0) {
+        } elseif ($numRows === 0) {
             $status = 'failed';
+        } else {
+            $status = "partial";
         }
 
 
