@@ -893,9 +893,12 @@ fi
 # step and can fail newer package flows. Keep it current, but never let a
 # failed self-update stop the upgrade. It runs only once the instances are
 # found and confirmed, so an aborted upgrade leaves the host as it was, and it
-# keeps Composer's own rollback copies.
+# keeps Composer's own rollback copies. It runs as root, so it uses root's own
+# Composer home: the COMPOSER_HOME above belongs to the web user, who could
+# otherwise change the keys and settings that root's Composer trusts.
 print info "Updating Composer if a newer version is available..."
-if COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable >>"$log_file" 2>&1; then
+if env -u COMPOSER_CACHE_DIR HOME=/root COMPOSER_HOME=/root/.config/composer \
+    COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable >>"$log_file" 2>&1; then
     say success "Composer is up to date."
 else
     say warning "Composer self-update failed. Continuing with the existing Composer version."
