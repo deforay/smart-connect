@@ -199,7 +199,7 @@ die; */
 <?php
 $sType = '';
 foreach ($sampleType as $samples) {
-    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '">' . ucwords($samples['sample_name']) . '</option>';
+    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '">' . $this->escapeHtml(ucwords($samples['sample_name'])) . '</option>';
 }
 ?>
 <!-- BEGIN PAGE BAR -->
@@ -294,7 +294,7 @@ foreach ($sampleType as $samples) {
                     <div class="btn-group">
                         <select id="sampleType" class="btn white btn-outline btn-circle btn-sm dropdown-toggle" onchange="getSamplesTestedChart()">
                             <option value=""><?php echo $this->translate('All Sample Types'); ?></option>
-                            <?php echo $this->escapeHtml($sType); ?>
+                            <?php echo $sType; ?>
                         </select>
 
                     </div>
@@ -316,7 +316,7 @@ foreach ($sampleType as $samples) {
                     <div class="btn-group">
                         <select id="sampleTypeVolume" class="btn white btn-outline btn-circle btn-sm dropdown-toggle" onchange="getSamplesTestedPerLabChart();">
                             <option value=""><?php echo $this->translate('All Sample Types'); ?></option>
-                            <?php echo $this->escapeHtml($sType); ?>
+                            <?php echo $sType; ?>
                         </select>
                     </div>
                 </div>

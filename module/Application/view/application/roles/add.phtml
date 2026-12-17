@@ -187,11 +187,11 @@
                                                     <br>
                                                     <div class="privilege-switch" style="margin: 30px 0 36px 90px;">
                                                         <?php
-                                                            echo '<input type="radio" class="selectPrivilege" name="resource[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']" value="allow" id="selectPrivilege[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']">';
-                                                            echo '<label for="selectPrivilege[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']" class="normal-label">Yes</label>';
+                                                            echo '<input type="radio" class="selectPrivilege" name="resource[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']" value="allow" id="selectPrivilege[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']">';
+                                                            echo '<label for="selectPrivilege[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']" class="normal-label">Yes</label>';
                                                             
-                                                            echo '<input type="radio" class="unselectPrivilege" name="resource[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']" value="deny" id="unselectPrivilege[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']">';
-                                                            echo '<label for="unselectPrivilege[' . $value['resource_id'] . '][' . $privilege['privilege_name'] . ']" class="deny-label">No</label>';
+                                                            echo '<input type="radio" class="unselectPrivilege" name="resource[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']" value="deny" id="unselectPrivilege[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']">';
+                                                            echo '<label for="unselectPrivilege[' . $this->escapeHtml($value['resource_id']) . '][' . $this->escapeHtml($privilege['privilege_name']) . ']" class="deny-label">No</label>';
                                                         ?>
                                                     </div>
                                                 </div>

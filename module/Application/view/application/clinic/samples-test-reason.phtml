@@ -6,7 +6,7 @@ $languagecontainer = new Container('language');
 $sType = '';
 foreach ($sampleType as $samples) {
     $selected = (isset($params['sampleType']) && $params['sampleType'] == $samples['sample_id']) ? 'selected="selected"' : '';
-    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '" ' . $selected . '>' . ucwords($samples['sample_name']) . '</option>';
+    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '" ' . $selected . '>' . $this->escapeHtml(ucwords($samples['sample_name'])) . '</option>';
 }
 $startDate = '';
 $endDate = '';
@@ -78,7 +78,7 @@ if (isset($params['age']) && trim($params['age']) != '') {
                 <label class="control-label"><?php echo $this->translate('Sample Type'); ?></label>
                 <select class="form-control" name="sampleTypeId" id="sampleTypeId" title="<?php echo $this->translate('Please choose sample type'); ?>">
                     <option value=""><?php echo $this->translate('All'); ?></option>
-                    <?php echo $this->escapeHtml($sType); ?>
+                    <?php echo $sType; ?>
                 </select>
             </div>
             <div class="form-group col-lg-4">

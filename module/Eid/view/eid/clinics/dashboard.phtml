@@ -6,7 +6,7 @@ $loginContainer = new Container('credo');
 $languagecontainer = new Container('language');
 $sType = '';
 foreach ($sampleType as $samples) {
-    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '">' . ucwords($samples['sample_name']) . '</option>';
+    $sType .= '<option value="' . base64_encode($samples['sample_id']) . '">' . $this->escapeHtml(ucwords($samples['sample_name'])) . '</option>';
 }
 ?>
 <style>
@@ -88,7 +88,7 @@ foreach ($sampleType as $samples) {
                 <label class="control-label"><?php echo $this->translate('Sample Type'); ?></label>
                 <select class="form-control" name="sampleTypeId" id="sampleTypeId" title="<?php echo $this->translate('Please choose sample type'); ?>">
                     <option value=""><?php echo $this->translate('All'); ?></option>
-                    <?php echo $this->escapeHtml($sType); ?>
+                    <?php echo $sType; ?>
                 </select>
             </div>
             <div class="form-group col-lg-4">
@@ -214,7 +214,7 @@ foreach ($sampleType as $samples) {
                     <div class="btn-group">
                         <select id="sampleType" class="btn white btn-outline btn-circle btn-sm dropdown-toggle" onchange="getTestedSampleResult('null');" style="width:250px;max-width:250px;">
                             <option value=""><?php echo $this->translate('All Samples'); ?></option>
-                            <?php echo $this->escapeHtml($sType); ?>
+                            <?php echo $sType; ?>
                         </select>
                     </div>
                 </div>
