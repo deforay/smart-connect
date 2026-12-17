@@ -42,8 +42,9 @@ $names = '(?:name|code|reason|regimen|geo_|facility|platform|machine|province|di
 $encoded = '#^\(?\s*(?:\\\\?Application\\\\View\\\\Js::|TatReport::|json_encode\(|\$this->(?:translate|url|basePath|escapeJs)\()#';
 // Helpers and functions whose output is already safe in HTML, or is a number.
 $htmlSafe = '#^\(?\s*(?:\$this->(?:escapeHtml|escapeHtmlAttr|escapeJs|escapeUrl|escapeCss|translate|url|basePath|headTitle|headLink|headScript|headMeta|inlineScript|doctype|content|layout|partial|form|formRow|formElement|formLabel|formHidden|flashMessenger|humanReadableDateFormat)\(|htmlspecialchars|htmlentities|\\\\?Application\\\\View\\\\Js::|TatReport::|json_encode|\(int\)|\(float\)|intval|floatval|round|number_format|count\(|date\(|ceil|floor|abs|base64_encode|urlencode|rawurlencode|implode\(|get_class|\$this->content\b|\$common->(?:prettyJson|generateSelectOptions)\()#';
-// Variables that hold markup on purpose (the menus), and whole AJAX responses.
-$markup = '#^\$(adminMenu|dataManagementMenu|eidMenu|snapshotMenu|vlMenu|response|result|file)$#';
+// Variables that hold markup on purpose: the menus, whole AJAX responses, and
+// markup a view builds with its names already escaped.
+$markup = '#^\$(adminMenu|dataManagementMenu|eidMenu|snapshotMenu|vlMenu|response|result|file|sType|statName|statValue|color)$#';
 // A ternary whose results are both literals prints fixed text or markup.
 $lit = '(?:\'[^\']*\'|"[^"]*"|-?\d+(?:\.\d+)?)';
 $literalTernary = '#\?\s*' . $lit . '\s*:\s*' . $lit . '\s*\)?$#s';
@@ -67,6 +68,16 @@ foreach ($files as $file) {
                 continue;
             }
             $check(false, "$short:{$lineOf($offset)} builds a JavaScript string from quotes; use Js::text() or Js::value()");
+        }
+    }
+
+    // Markup built in PHP with a name field pasted in raw.
+    foreach (explode("\n", $src) as $n => $line) {
+        if (preg_match('#^\s*(//|\*|\#)#', $line) || !preg_match('#[\'"][^\'"]*<[a-zA-Z]#', $line)) {
+            continue;
+        }
+        if (preg_match('#\.\s*(?:ucwords\(|ucfirst\(|trim\(|strtoupper\()*\$[a-zA-Z_]+\[[\'"][a-zA-Z_]*' . $names . '[a-zA-Z_]*[\'"]\]#i', $line)) {
+            $check(false, "$short:" . ($n + 1) . " builds markup with a raw name; escape it with \$this->escapeHtml()");
         }
     }
 

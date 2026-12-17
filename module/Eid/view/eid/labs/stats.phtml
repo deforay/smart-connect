@@ -47,19 +47,19 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
                         $samplePercentage = ' (' . round(($statValue / $totalSample) * 100, 2) . '%)';
                     }
                     if (strpos($statName, '(<') != false) {
-                        $statName = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'<\');">' . ($statName) . '</a>';
+                        $statName = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'<\');">' . $this->escapeHtml($statName) . '</a>';
                         $statValue = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'<\');">' . number_format((float) $statValue) . '</a>';
                     } else if (strpos($statName, '(>') != false) {
-                        $statName = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'>\');">' . ($statName) . '</a>';
+                        $statName = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'>\');">' . $this->escapeHtml($statName) . '</a>';
                         $statValue = '<a href="javascript:void(0);" onclick="doSampleResultAwaitedRedirect(\'>\');">' . number_format((float) $statValue) . '</a>';
                     } else {
-                        $statName = ($statName);
+                        $statName = $this->escapeHtml($statName);
                         $statValue = number_format((float) $statValue);
                     }
                 ?>
                     <tr>
-                        <th style="font-size:14px !important;padding:4px;"><?php echo $this->escapeHtml($statName); ?></th>
-                        <td style="font-size:14px !important;padding:4px;"><?php echo $this->escapeHtml($statValue . $samplePercentage); ?></td>
+                        <th style="font-size:14px !important;padding:4px;"><?php echo $statName; ?></th>
+                        <td style="font-size:14px !important;padding:4px;"><?php echo $statValue; ?><?php echo $this->escapeHtml($samplePercentage); ?></td>
                     </tr>
                 <?php } ?>
             </table>
