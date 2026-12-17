@@ -180,6 +180,11 @@
         return dataRows;
     };
 
+    function unescapeHtml(text) {
+        return text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+            .replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+    }
+
     /**
      * Get a CSV string
      */
@@ -198,7 +203,9 @@
             while (j--) {
                 val = row[j];
                 if (typeof val === "string") {
-                    val = '"' + val + '"';
+                    // Names reach the chart HTML-escaped (Js::text), for the
+                    // labels Highcharts draws. A CSV file wants the name itself.
+                    val = '"' + unescapeHtml(val).replace(/"/g, '""') + '"';
                 }
                 if (typeof val === 'number') {
                     if (n === ',') {
