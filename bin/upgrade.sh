@@ -851,16 +851,6 @@ for cmd in php composer rsync; do
     command -v "$cmd" &>/dev/null || die "${cmd} is not installed."
 done
 
-# An older Composer than the PHP it runs on prints deprecation notices in every
-# step and can fail newer package flows. Keep it current, but never let a
-# failed self-update stop the upgrade.
-print info "Updating Composer if a newer version is available..."
-if COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable --clean-backups >>"$log_file" 2>&1; then
-    say success "Composer is up to date."
-else
-    say warning "Composer self-update failed. Continuing with the existing Composer version."
-fi
-
 declare -a app_paths=()
 
 # Scanning is the default. A server almost always holds one instance, and
@@ -898,6 +888,18 @@ if [ ${#app_paths[@]} -gt 1 ]; then
 fi
 
 # ------------------------------------------------------------------- run ----
+
+# An older Composer than the PHP it runs on prints deprecation notices in every
+# step and can fail newer package flows. Keep it current, but never let a
+# failed self-update stop the upgrade. It runs only once the instances are
+# found and confirmed, so an aborted upgrade leaves the host as it was, and it
+# keeps Composer's own rollback copies.
+print info "Updating Composer if a newer version is available..."
+if COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable >>"$log_file" 2>&1; then
+    say success "Composer is up to date."
+else
+    say warning "Composer self-update failed. Continuing with the existing Composer version."
+fi
 
 declare -a upgraded=()
 declare -a failed=()
