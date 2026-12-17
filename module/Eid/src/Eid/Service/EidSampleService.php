@@ -149,12 +149,15 @@ class EidSampleService
 
         $numRows = $counter = 0;
         $currentDateTime = CommonService::getDateTime();
-        // One record that will not store must not cost the rest of the batch.
+        // One record that can never store must not cost the rest of the batch.
         // A batch holds up to 5,000 records, and a single duplicate key used to
         // fail the request, so the sender resent the same batch on every run
-        // and no EID result after it ever arrived.
+        // and no EID result after it ever arrived. Only errors in the record
+        // itself are skipped. Anything else, such as a lock wait timeout,
+        // fails the request so the sender sends the batch again.
         $rejected = [];
         $firstError = null;
+        $heartbeatError = null;
         foreach ($apiData as $rowData) {
             $counter++;
             $data = CommonService::updateMatchingKeysOnly($localDbFieldArray, (array)$rowData);
@@ -162,16 +165,33 @@ class EidSampleService
 
             try {
                 $id = $sampleDb->insertOrUpdate($data);
-                if (isset($id) && !empty($id) && is_numeric($id)) {
-                    $apiTrackDb->updateFacilityAttributes($data['facility_id'], $currentDateTime, $source);
-                }
-                $numRows++;
             } catch (Throwable $e) {
+                if (!CommonService::isRecordError($e)) {
+                    if (is_readable($fileName)) {
+                        unlink($fileName);
+                    }
+                    throw $e;
+                }
                 $firstError ??= $e->getMessage();
                 $rejected[] = (string) ($data['sample_code'] ?? '');
+                continue;
+            }
+            $numRows++;
+
+            // When the facility was last heard from. The record is stored
+            // already, so a failure here must not count it as rejected.
+            if (isset($id) && !empty($id) && is_numeric($id)) {
+                try {
+                    $apiTrackDb->updateFacilityAttributes($data['facility_id'], $currentDateTime, $source);
+                } catch (Throwable $e) {
+                    $heartbeatError ??= $e->getMessage();
+                }
             }
         }
 
+        if ($heartbeatError !== null) {
+            AppLogger::logWarning('EID facility last-seen time not updated', ['error' => $heartbeatError]);
+        }
         if ($rejected !== []) {
             AppLogger::logError('EID records not stored', [
                 'rejected' => count($rejected),
@@ -207,12 +227,14 @@ class EidSampleService
             'status'                        => $status
         );
         // The LIS advances its sync watermark only when it reads back
-        // 'success' (vlsm bin/smart-connect/eid.php). Saying 'partial' there
-        // would make it resend the same window on every run when the rejected
-        // rows can never import, so a partial stays a success on the wire and
-        // shows as partial in the API history instead.
+        // 'success' (vlsm bin/smart-connect/eid.php). A rejected record can
+        // never store, so failing the batch for it would make the sender
+        // resend the same window on every run. The batch succeeds on the wire
+        // and the receipt above records partial or failed. v2 says 'partial',
+        // which its envelope sends as success with partial: true. v1 senders
+        // read the status alone, so they get 'success'.
         $response =  array(
-            'status'    => $status === 'failed' ? 'failed' : 'success',
+            'status'    => $status === 'success' || $credential === null ? 'success' : 'partial',
             'message'   => $numRows . ' uploaded successfully',
         );
         $apiTrackDb->insert($apiTrackData);
