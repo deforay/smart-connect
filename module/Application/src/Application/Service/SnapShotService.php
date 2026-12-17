@@ -210,7 +210,7 @@ class SnapShotService
 
             // Add POC join if needed
             if (!empty($params['flag']) && $params['flag'] == 'poc') {
-                $select->join(['icm' => 'instrument_machines'], "$t.import_machine_name = icm.config_machine_id");
+                $select->join(['icm' => 'instrument_machines'], CommonService::machineJoinOn('icm', $t));
             }
 
             // Apply where conditions
@@ -315,7 +315,7 @@ class SnapShotService
                 foreach ([$quickStatsquery, $receivedQuery, $testedQuery, $rejectedQuery] as $select) {
                     if ($isPoc) {
                         // buildFilters() adds the icm.poc_device condition.
-                        $select->join(array('icm' => 'instrument_machines'), 'icm.config_machine_id = ' . $t . '.import_machine_name', array());
+                        $select->join(array('icm' => 'instrument_machines'), CommonService::machineJoinOn('icm', $t), array());
                     }
                     foreach ($whereConditions as $condition) {
                         $select->where($condition);
@@ -401,7 +401,7 @@ class SnapShotService
                 ->join([$facilityAlias => 'facility_details'], "$tableAlias.$facilityColumn = $facilityAlias.facility_id", [], Select::JOIN_LEFT);
 
             if (!empty($params['flag']) && $params['flag'] == 'poc') {
-                $select->join(['icm' => 'instrument_machines'], "$tableAlias.import_machine_name = icm.config_machine_id", []);
+                $select->join(['icm' => 'instrument_machines'], CommonService::machineJoinOn('icm', $tableAlias), []);
             }
 
             if (!empty($whereConditions)) {

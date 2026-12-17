@@ -130,7 +130,7 @@ namespace {
         'r_vl_sample_rejection_reasons' => ['rejection_reason_id', 'rejection_reason_name', 'data_sync'],
         'r_eid_sample_rejection_reasons' => ['rejection_reason_id', 'rejection_reason_name'],
         'r_covid19_sample_rejection_reasons' => ['rejection_reason_id', 'rejection_reason_name'],
-        'instrument_machines' => ['config_machine_id', 'config_machine_name'],
+        'instrument_machines' => ['config_machine_id', 'instrument_id', 'config_machine_name'],
         'instruments' => ['instrument_id', 'supported_tests', 'approved_by'],
         'r_vl_sample_type' => ['sample_id', 'sample_name'],
         'r_eid_sample_type' => ['sample_id', 'sample_name'],
@@ -217,11 +217,15 @@ namespace {
                 verifyMetadata($trace->events[0] === ['timestamp', 'geographical_divisions', 'updated_datetime'], 'Geography must sync first');
                 verifyMetadata(!str_contains(json_encode($trace->events), 'sender_only_column'), 'Unexpected sender fields reached storage');
                 $sqlEvents = array_column(array_filter($trace->events, fn ($event) => $event[0] === 'sql'), 1);
-                verifyMetadata(count(array_filter($sqlEvents, fn ($sql) => str_contains($sql, 'ON DUPLICATE KEY UPDATE'))) === 3, 'SQL upsert tables changed');
+                verifyMetadata(count(array_filter($sqlEvents, fn ($sql) => str_contains($sql, 'ON DUPLICATE KEY UPDATE'))) === 4, 'SQL upsert tables changed');
+                // One config_machine_id names a different machine in each
+                // instrument. An update by that id alone overwrote them.
+                verifyMetadata(count(array_filter($sqlEvents, fn ($sql) => str_contains($sql, 'instrument_machines') && str_contains($sql, 'ON DUPLICATE KEY UPDATE'))) === 1, 'Instrument machines must be upserted on their key');
             }
             if ($scenario === 'update') {
                 $updates = array_filter($trace->events, fn ($event) => ($event[1] ?? null) === 'update');
-                verifyMetadata(count($updates) === 8, 'Legacy lookup updates changed');
+                verifyMetadata(count($updates) === 7, 'Legacy lookup updates changed');
+                verifyMetadata(!str_contains(json_encode($trace->events), 'config_machine_name` LIKE'), 'Instrument machines must not match by name or id alone');
             }
             if ($scenario === 'force') {
                 verifyMetadata(!array_filter($trace->events, fn ($event) => $event[0] === 'timestamp'), 'Force sync must bypass timestamps');
