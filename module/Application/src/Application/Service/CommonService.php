@@ -362,7 +362,7 @@ class CommonService
      {
           // in case fetchCurrent is true, we want to ensure it is treated as a
           // separate query compared to fetchCurrent = false
-          $cacheId = hash("sha512", ($fetchCurrent) ? 'current-' : '' . $queryString);
+          $cacheId = hash("sha512", ($fetchCurrent ? 'current-' : '') . $queryString);
 
           try {
                return $this->cache->get($cacheId, function () use ($queryString, $dbAdapter, $fetchCurrent) {
