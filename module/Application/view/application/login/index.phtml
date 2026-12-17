@@ -77,7 +77,7 @@ $csrfToken = CommonService::generateCSRF();
 
 <body class="login" style="">
     <?php if (isset($config['left_top_logo']) && trim($config['left_top_logo']) != "" && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $config['left_top_logo'])) { ?>
-        <img src="/uploads/logo/<?php echo trim($config['left_top_logo']); ?>" style="max-width:100px;margin:5px !important;float:right;clear:both !important;display:block !important;" /><br>
+        <img src="/uploads/logo/<?php echo $this->escapeHtml(trim($config['left_top_logo'])); ?>" style="max-width:100px;margin:5px !important;float:right;clear:both !important;display:block !important;" /><br>
     <?php } else { ?>
         <img src="/assets/img/pepfar-logo.png" style="max-width:100px;margin:5px !important;float:right;clear:both !important;display:block !important;" /><br>
     <?php }
@@ -87,10 +87,10 @@ $csrfToken = CommonService::generateCSRF();
     }
     ?>
     <!-- BEGIN LOGO -->
-    <div class="logo" style="margin:<?php echo $margin; ?> auto 0;">
+    <div class="logo" style="margin:<?php echo $this->escapeHtml($margin); ?> auto 0;">
         <?php
         if (isset($config['logo']) && trim($config['logo']) != "" && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $config['logo'])) { ?>
-            <img src="/uploads/logo/<?php echo trim($config['logo']); ?>" style="width:170px;height:175px;">
+            <img src="/uploads/logo/<?php echo $this->escapeHtml(trim($config['logo'])); ?>" style="width:170px;height:175px;">
         <?php } ?>
         <h1 style="color:#fff;">Smart Connect</h1>
         <h5 style="color:#fff;"><?php echo $this->translate('National Dashboard for Priority Diseases'); ?></h5>
@@ -100,7 +100,7 @@ $csrfToken = CommonService::generateCSRF();
     <div class="content" style="margin-top:0;">
         <!-- BEGIN LOGIN FORM -->
         <form class="login-form" action="" method="post">
-            <input type="hidden" name="CSRF_TOKEN" value="<?= $csrfToken; ?>" />
+            <input type="hidden" name="CSRF_TOKEN" value="<?php echo $this->escapeHtml($csrfToken); ?>" />
             <div class="form-title" style="text-align:center;">
                 <span class="form-subtitle"><?php echo $this->translate('Please login to continue'); ?>.</span>
             </div>

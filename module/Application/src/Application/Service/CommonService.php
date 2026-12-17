@@ -1195,7 +1195,7 @@ class CommonService
                }
                $response = '';
                if ($emptySelectText !== false) {
-                    $response .= "<option value=''>$emptySelectText</option>";
+                    $response .= "<option value=''>" . htmlspecialchars((string) $emptySelectText, ENT_QUOTES, 'UTF-8') . "</option>";
                }
 
                foreach ($optionList as $optId => $optName) {
@@ -1207,7 +1207,9 @@ class CommonService
                     ) {
                          $selectedText = "selected='selected'";
                     }
-                    $response .= "<option value='" . addslashes($optId) . "' $selectedText>" . addslashes($optName) . "</option>";
+                    // The names come from remote laboratories: escape them for HTML.
+                    $response .= "<option value='" . htmlspecialchars((string) $optId, ENT_QUOTES, 'UTF-8') . "' $selectedText>"
+                         . htmlspecialchars((string) $optName, ENT_QUOTES, 'UTF-8') . "</option>";
                }
                return $response;
           });

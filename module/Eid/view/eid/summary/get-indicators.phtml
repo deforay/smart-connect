@@ -6,16 +6,16 @@ if(count($keySummaryIndicators)>0){
         <tr>
             <th> <?php echo $this->translate('Months'); ?> </th>
             <?php foreach($keySummaryIndicators['month'] as $key=>$month){ ?>
-                <th> <?php echo $month ;?> </th>
+                <th> <?php echo $this->escapeHtml($month); ?> </th>
             <?php } ?>
         </tr>
     </thead>
     <tbody>
         <?php foreach($keySummaryIndicators['sample'] as $key=>$indicators){ ?>
         <tr>
-            <td><?php echo strtoupper($this->translate(str_replace('-',' ',$key)));?></td>
+            <td><?php echo $this->escapeHtml(strtoupper($this->translate(str_replace('-',' ',$key)))); ?></td>
             <?php foreach($indicators['month'] as $months){ ?>
-                <td><?php echo $months;?></td>
+                <td><?php echo $this->escapeHtml($months); ?></td>
             <?php } ?>
         </tr>
         <?php } ?>

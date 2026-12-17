@@ -240,7 +240,7 @@ $endDate = date('Y-m');
         <div class="col-lg-6" id="labHeight">
             <select name="labName[]" id="labName" class="form-control" multiple title="<?php echo $this->translate('Please select one or more labs. Leave blank for All'); ?>">
                 <?php foreach ($labName as $lab) { ?>
-                    <option data-name="<?php echo $lab['facility_name']; ?>" data-district="<?php echo $lab['facility_district']; ?>" value="<?php echo $lab['facility_id']; ?>"><?php echo $lab['facility_code'] . " - " . $lab['facility_name']; ?></option>
+                    <option data-name="<?php echo $this->escapeHtml($lab['facility_name']); ?>" data-district="<?php echo $this->escapeHtml($lab['facility_district']); ?>" value="<?php echo $this->escapeHtml($lab['facility_id']); ?>"><?php echo $this->escapeHtml($lab['facility_code'] . " - " . $lab['facility_name']); ?></option>
                 <?php } ?>
             </select>
         </div>

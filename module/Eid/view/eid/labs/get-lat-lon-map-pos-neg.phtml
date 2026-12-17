@@ -11,33 +11,33 @@
     <tbody>
         <tr>
             <td>Initial PCR: </td>
-            <td><?php echo $result[0]['initial_pcr']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['initial_pcr']); ?> </td>
             <td>Positive (+): </td>
-            <td><?php echo $result[0]['initial_pcr_positives']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['initial_pcr_positives']); ?> </td>
         </tr>
         <tr>
             <td>2nd/3rd PCR: </td>
-            <td><?php echo $result[0]['second_third_pcr']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['second_third_pcr']); ?> </td>
             <td>Positive (+): </td>
-            <td><?php echo $result[0]['second_third_pcr_positives']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['second_third_pcr_positives']); ?> </td>
         </tr>
         <tr>
             <td> Infants <= 2Y: </td>
-            <td><?php echo $result[0]['infant_2']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['infant_2']); ?> </td>
             <td>	Infants <= 2Y Positive:	 </td>
-            <td><?php echo $result[0]['infant_2_positives']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['infant_2_positives']); ?> </td>
         </tr>
         <tr>
             <td> Above 2 years Tested: </td>
-            <td><?php echo $result[0]['above_2']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['above_2']); ?> </td>
             <td>Positive (+): </td>
-            <td><?php echo $result[0]['above_2_positives']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['above_2_positives']); ?> </td>
         </tr>
         <tr>
             <td>Failed Samples: </td>
-            <td><?php echo $result[0]['failed']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['failed']); ?> </td>
             <td>Rejected Samples </td>
-            <td><?php echo $result[0]['rej_sample']; ?> </td>
+            <td><?php echo $this->escapeHtml($result[0]['rej_sample']); ?> </td>
         </tr>
     </tbody>    
 </table>

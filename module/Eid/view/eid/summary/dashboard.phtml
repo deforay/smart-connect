@@ -206,12 +206,12 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
             <!-- <div id="sla-date-range" class="mrp-container form-control">
                 <span class="mrp-icon"><i class="fa fa-calendar"></i> &nbsp;</span>
                 <div class="mrp-monthdisplay ">
-                    <span class="mrp-lowerMonth"><?php echo $MONTHS[$startMonth]; ?> <?php echo $startYear; ?></span>
+                    <span class="mrp-lowerMonth"><?php echo $this->escapeHtml($MONTHS[$startMonth]); ?> <?php echo $this->escapeHtml($startYear); ?></span>
                     <span class="mrp-to"> to </span>
-                    <span class="mrp-upperMonth"><?php echo $MONTHS[$endMonth]; ?> <?php echo $endYear; ?></span>
+                    <span class="mrp-upperMonth"><?php echo $this->escapeHtml($MONTHS[$endMonth]); ?> <?php echo $this->escapeHtml($endYear); ?></span>
                 </div>
-                <input type="hidden" value="<?php echo $startDate; ?>" id="mrp-lowerDate" onchange="" />
-                <input type="hidden" value="<?php echo $endDate; ?>" id="mrp-upperDate" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($startDate); ?>" id="mrp-lowerDate" onchange="" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($endDate); ?>" id="mrp-upperDate" />
             </div> -->
             <div class="input-append date" id="dpMonthsStart" data-date-format="M/yyyy" data-date-viewmode="years" data-date-minviewmode="months">
                 <input type="text" class="form-control isRequired readonly" id="mrp-lowerDate" name="mrp-lowerDate" placeholder="Select month & year" title="Please select month and year" readonly="readonly" value="<?php echo date('M-Y', strtotime($startDate)); ?>" />
@@ -244,19 +244,19 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
         </li>
         <li role="presentation">
             <a href="#positiveRateTab" aria-controls="positiveRateTab" onclick="getPositiveRateTab();" role="tab" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $positiveSamplepercentage; ?>%</h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($positiveSamplepercentage); ?>%</h3>
                 <?php echo $this->translate('Positive'); ?>
             </a>
         </li>
         <li role="presentation">
             <a href="#samplesRejectedTab" aria-controls="messages" onclick="getRejectionRateTab();" role="tab" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $rejectionPercentage; ?>%</h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($rejectionPercentage); ?>%</h3>
                 <?php echo $this->translate('Rejection Rate'); ?>
             </a>
         </li>
         <li role="presentation">
             <a href="#tatTab" aria-controls="messages" role="tab" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $tat . " Days"; ?></h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($tat . " Days"); ?></h3>
                 <?php echo $this->translate('Average TAT'); ?>
             </a>
         </li>
@@ -270,7 +270,7 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -405,7 +405,7 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -532,7 +532,7 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -714,7 +714,7 @@ $tat = ceil((float) ($summaryTabInfo[0]["tat"] ?? 0));
                                 <?php
                                 foreach ($clinicName as $clinic) {
                                 ?>
-                                    <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                    <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                                 <?php
                                 }
                                 ?>

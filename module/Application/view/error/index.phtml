@@ -11,7 +11,7 @@ error_log($this->exception->getTraceAsString());
 
 ?>
 <h1>An error occurred</h1>
-<h2><?= $this->message ?></h2>
+<h2><?php echo $this->escapeHtml($this->message); ?></h2>
 
 <?php if (!empty($this->display_exceptions)) : ?>
     <?php if (isset($this->exception) && $this->exception instanceof \Throwable) : ?>
@@ -22,7 +22,7 @@ error_log($this->exception->getTraceAsString());
         <dl>
             <dt>File:</dt>
             <dd>
-                <pre><?= $this->exception->getFile() ?>:<?= $this->exception->getLine() ?></pre>
+                <pre><?php echo $this->escapeHtml($this->exception->getFile()); ?>:<?php echo $this->escapeHtml($this->exception->getLine()); ?></pre>
             </dd>
             <dt>Message:</dt>
             <dd>
@@ -46,7 +46,7 @@ error_log($this->exception->getTraceAsString());
                         <dl>
                             <dt>File:</dt>
                             <dd>
-                                <pre><?= $ex->getFile() ?>:<?= $ex->getLine() ?></pre>
+                                <pre><?php echo $this->escapeHtml($ex->getFile()); ?>:<?php echo $this->escapeHtml($ex->getLine()); ?></pre>
                             </dd>
                             <dt>Message:</dt>
                             <dd>

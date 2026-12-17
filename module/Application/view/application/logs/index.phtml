@@ -60,7 +60,7 @@ $humanSize = function (int $bytes): string {
 											<?php echo $this->escapeHtml($file['name']); ?>
 										</a>
 									</td>
-									<td><?php echo $humanSize($file['size']); ?></td>
+									<td><?php echo $this->escapeHtml($humanSize($file['size'])); ?></td>
 									<td><?php echo date('d-M-Y H:i:s', $file['modified']); ?></td>
 									<td class="center">
 										<a href="<?php echo $this->url('logs', ['action' => 'view']); ?>?file=<?php echo urlencode($file['name']); ?>" class="btn btn-primary btn-xs">

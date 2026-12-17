@@ -63,7 +63,7 @@ if (isset($requestType) && !empty($requestType)) {
                                         <td style="width:20%;">
                                             <select name="provinceName[]" id="provinceName" class="form-control" multiple title="<?php echo $this->translate('Please select one or more province. Leave blank for All'); ?>" onchange="selectDistrictName();" style="width:100%;">
                                                 <?php foreach ($provinceName as $province) { ?>
-                                                    <option value="<?php echo $province['geo_id']; ?>"><?php echo $province['geo_name']; ?></option>
+                                                    <option value="<?php echo $this->escapeHtml($province['geo_id']); ?>"><?php echo $this->escapeHtml($province['geo_name']); ?></option>
                                                 <?php } ?>
                                             </select>
                                         </td>
@@ -84,7 +84,7 @@ if (isset($requestType) && !empty($requestType)) {
                                             <select class="form-control" id="labId" name="labId[]" multiple title="<?php echo $this->translate('Please select one or more testing lab. Leave blank for All'); ?>" style="width:100%;">
                                                 <?php if (isset($lapName) && !empty($lapName)) {
                                                     foreach ($lapName as $lap) { ?>
-                                                        <option value="<?php echo $lap['facility_id']; ?>"><?php echo $lap['facility_name']; ?></option>
+                                                        <option value="<?php echo $this->escapeHtml($lap['facility_id']); ?>"><?php echo $this->escapeHtml($lap['facility_name']); ?></option>
                                                 <?php }
                                                 } ?>
                                             </select>

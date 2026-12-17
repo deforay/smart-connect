@@ -13,8 +13,8 @@
             <?php foreach ($result['months'] as $mYear) {
                 $dt = DateTime::createFromFormat('!m Y', $mYear);
             ?>
-                <th> <?php echo $this->translate('Samples Tested'); ?><br> (<?php echo $dt->format('M Y'); ?>)</th>
-                <th> <?php echo $this->translate('High Viral Load'); ?><br> (<?php echo $dt->format('M Y'); ?>)</th>
+                <th> <?php echo $this->translate('Samples Tested'); ?><br> (<?php echo $this->escapeHtml($dt->format('M Y')); ?>)</th>
+                <th> <?php echo $this->translate('High Viral Load'); ?><br> (<?php echo $this->escapeHtml($dt->format('M Y')); ?>)</th>
             <?php } ?>
 
         </tr>
@@ -26,13 +26,13 @@
 
             foreach ($result['data'] as $facilityName => $fData) { ?>
                 <tr>
-                    <td><?php echo $facilityName; ?></td>
-                    <td><?php echo $fData['province']; ?></td>
-                    <td><?php echo $fData['district']; ?></td>
+                    <td><?php echo $this->escapeHtml($facilityName); ?></td>
+                    <td><?php echo $this->escapeHtml($fData['province']); ?></td>
+                    <td><?php echo $this->escapeHtml($fData['district']); ?></td>
                     <?php foreach ($result['months'] as $mYear) { ?>
                         <?php if (isset($fData['months'][$mYear])) { ?>
-                            <td class="center"> <?php echo $fData['months'][$mYear]['samples_tested']; ?></td>
-                            <td class="center"> <?php echo $fData['months'][$mYear]['hvl']; ?></td>
+                            <td class="center"> <?php echo $this->escapeHtml($fData['months'][$mYear]['samples_tested']); ?></td>
+                            <td class="center"> <?php echo $this->escapeHtml($fData['months'][$mYear]['hvl']); ?></td>
                         <?php } else { ?>
                             <td></td>
                             <td></td>

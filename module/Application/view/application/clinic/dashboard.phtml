@@ -39,7 +39,7 @@ foreach ($sampleType as $samples) {
                     <?php
                     foreach ($provinceName as $province) {
                     ?>
-                        <option value="<?php echo $province['geo_id']; ?>"><?php echo $province['geo_name']; ?></option>
+                        <option value="<?php echo $this->escapeHtml($province['geo_id']); ?>"><?php echo $this->escapeHtml($province['geo_name']); ?></option>
                     <?php
                     }
                     ?>
@@ -50,7 +50,7 @@ foreach ($sampleType as $samples) {
                     <!-- <?php
                             foreach ($districtName as $district) {
                             ?>
-                        <option data-parent-location="<?php echo $district['geo_parent']; ?>" value="<?php echo $district['geo_id']; ?>"><?php echo $district['geo_name']; ?></option>
+                        <option data-parent-location="<?php echo $this->escapeHtml($district['geo_parent']); ?>" value="<?php echo $this->escapeHtml($district['geo_id']); ?>"><?php echo $this->escapeHtml($district['geo_name']); ?></option>
                     <?php
                             }
                     ?> -->
@@ -65,7 +65,7 @@ foreach ($sampleType as $samples) {
                     <!-- <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                        <option value="<?php echo $clinic['facility_id']; ?>" data-district="<?php echo $clinic['facility_district']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                        <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>" data-district="<?php echo $this->escapeHtml($clinic['facility_district']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                     <?php
                             }
                     ?> -->
@@ -88,7 +88,7 @@ foreach ($sampleType as $samples) {
                 <label class="control-label"><?php echo $this->translate('Sample Type'); ?></label>
                 <select class="form-control" name="sampleTypeId" id="sampleTypeId" title="<?php echo $this->translate('Please choose sample type'); ?>">
                     <option value=""><?php echo $this->translate('All'); ?></option>
-                    <?php echo $sType; ?>
+                    <?php echo $this->escapeHtml($sType); ?>
                 </select>
             </div>
             <div class="form-group col-lg-4">
@@ -305,7 +305,7 @@ foreach ($sampleType as $samples) {
                             <?php
                             foreach ($testReason as $test) {
                             ?>
-                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $test['test_reason_name']; ?></option>
+                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $this->escapeHtml($test['test_reason_name']); ?></option>
                             <?php
                             }
                             ?>

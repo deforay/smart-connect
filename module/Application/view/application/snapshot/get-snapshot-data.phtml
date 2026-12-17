@@ -89,9 +89,9 @@ $testTypeValue = "for " . implode(",", $testType);
                                                                 ? $this->translate('Unassigned')
                                                                 : $this->escapeHtml($clinicName);
                                                             ?></td>
-                    <td style="width:20%;text-align:center;"><?php echo $val['totalReceived']; ?></td>
-                    <td style="width:20%;text-align:center;"><?php echo $val['totalTested']; ?></td>
-                    <td style="width:20%;text-align:center;"><?php echo $val['totalRejected']; ?></td>
+                    <td style="width:20%;text-align:center;"><?php echo $this->escapeHtml($val['totalReceived']); ?></td>
+                    <td style="width:20%;text-align:center;"><?php echo $this->escapeHtml($val['totalTested']); ?></td>
+                    <td style="width:20%;text-align:center;"><?php echo $this->escapeHtml($val['totalRejected']); ?></td>
                 </tr>
             <?php $rtotal += $val['totalReceived'];
                 $ttotal += $val['totalTested'];
@@ -104,9 +104,9 @@ $testTypeValue = "for " . implode(",", $testType);
         <tfoot>
             <tr>
                 <td style="width:40%;font-weight:bold;text-align:right;">Total</td>
-                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $rtotal; ?></td>
-                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $ttotal; ?></td>
-                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $rjtotal; ?></td>
+                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $this->escapeHtml($rtotal); ?></td>
+                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $this->escapeHtml($ttotal); ?></td>
+                <td style="width:20%;font-weight:bold;text-align:center;"><?php echo $this->escapeHtml($rjtotal); ?></td>
             </tr>
         </tfoot>
     <?php } ?>

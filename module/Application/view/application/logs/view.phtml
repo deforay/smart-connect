@@ -116,8 +116,8 @@ $pageUrl = function (array $overrides) use ($file, $search, $level, $offset) {
 					<select name="level" class="form-control" style="margin-right:6px;">
 						<option value=""><?php echo $this->translate('-- All levels --'); ?></option>
 						<?php foreach ($levels as $option) { ?>
-							<option value="<?php echo $option; ?>" <?php echo $option === $level ? 'selected' : ''; ?>>
-								<?php echo $option; ?><?php echo $this->translate(' and above'); ?>
+							<option value="<?php echo $this->escapeHtml($option); ?>" <?php echo $option === $level ? 'selected' : ''; ?>>
+								<?php echo $this->escapeHtml($option); ?><?php echo $this->translate(' and above'); ?>
 							</option>
 						<?php } ?>
 					</select>
@@ -147,13 +147,13 @@ $pageUrl = function (array $overrides) use ($file, $search, $level, $offset) {
 					</div>
 				<?php } else { ?>
 					<?php foreach ($entries as $index => $entry) { ?>
-						<div class="log-entry <?php echo $levelClass($entry['level']); ?>" id="entry-<?php echo $index; ?>">
+						<div class="log-entry <?php echo $this->escapeHtml($levelClass($entry['level'])); ?>" id="entry-<?php echo $this->escapeHtml($index); ?>">
 							<div class="log-meta">
 								<strong><?php echo $this->escapeHtml($entry['level']); ?></strong>
 								&middot; <?php echo $this->escapeHtml($entry['time']); ?>
 								&middot; <?php echo $this->escapeHtml($entry['channel']); ?>
 								<?php if ($entry['context'] !== []) { ?>
-									&middot; <span class="log-toggle" data-target="entry-<?php echo $index; ?>"><?php echo $this->translate('details'); ?></span>
+									&middot; <span class="log-toggle" data-target="entry-<?php echo $this->escapeHtml($index); ?>"><?php echo $this->translate('details'); ?></span>
 								<?php } ?>
 							</div>
 							<pre class="log-message"><?php echo $this->escapeHtml($entry['message']); ?></pre>
@@ -182,17 +182,17 @@ $pageUrl = function (array $overrides) use ($file, $search, $level, $offset) {
 
 					<div style="margin-top:15px;">
 						<?php if ($offset > 0) { ?>
-							<a class="btn btn-default" href="<?php echo $pageUrl(['offset' => max(0, $offset - $pageSize)]); ?>">
+							<a class="btn btn-default" href="<?php echo $this->escapeHtml($pageUrl(['offset' => max(0, $offset - $pageSize)])); ?>">
 								&laquo; <?php echo $this->translate('Newer'); ?>
 							</a>
 						<?php } ?>
 						<?php if ($hasMore) { ?>
-							<a class="btn btn-default" href="<?php echo $pageUrl(['offset' => $offset + $pageSize]); ?>">
+							<a class="btn btn-default" href="<?php echo $this->escapeHtml($pageUrl(['offset' => $offset + $pageSize])); ?>">
 								<?php echo $this->translate('Older'); ?> &raquo;
 							</a>
 						<?php } ?>
 						<span class="pull-right" style="line-height:34px;color:#888;">
-							<?php echo sprintf($this->translate('Showing %d-%d, newest first'), $offset + 1, $offset + count($entries)); ?>
+							<?php echo $this->escapeHtml(sprintf($this->translate('Showing %d-%d, newest first'), $offset + 1, $offset + count($entries))); ?>
 						</span>
 					</div>
 				<?php } ?>
