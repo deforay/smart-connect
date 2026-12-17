@@ -1357,7 +1357,7 @@ class CommonService
                // The one machine with that id whose instrument is in the sample's laboratory,
                . "(SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
                . " JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name` AND i.`lab_id` = $s.`lab_id`"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name` AND i.`lab_id` <> 0 AND i.`lab_id` = $s.`lab_id`"
                . " HAVING COUNT(*) = 1),"
                // else the only machine with that id at all, unless its
                // instrument is in another laboratory than the sample's.
