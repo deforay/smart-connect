@@ -895,10 +895,12 @@ fi
 # found and confirmed, so an aborted upgrade leaves the host as it was, and it
 # keeps Composer's own rollback copies. It runs as root, so it uses root's own
 # Composer home: the COMPOSER_HOME above belongs to the web user, who could
-# otherwise change the keys and settings that root's Composer trusts.
+# otherwise change the keys and settings that root's Composer trusts. It runs
+# from /, because an older Composer runs code from the vendor/ folder of the
+# project it starts in, and an app folder belongs to the web user.
 print info "Updating Composer if a newer version is available..."
-if env -u COMPOSER_CACHE_DIR HOME=/root COMPOSER_HOME=/root/.config/composer \
-    COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable >>"$log_file" 2>&1; then
+if (cd / && env -u COMPOSER_CACHE_DIR HOME=/root COMPOSER_HOME=/root/.config/composer \
+    COMPOSER_ALLOW_SUPERUSER=1 composer self-update --stable) >>"$log_file" 2>&1; then
     say success "Composer is up to date."
 else
     say warning "Composer self-update failed. Continuing with the existing Composer version."
