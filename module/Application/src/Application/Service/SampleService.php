@@ -1225,12 +1225,14 @@ class SampleService
 
             $this->lastRecordCounts = ['received' => $counter, 'processed' => $numRows];
 
+            // A batch where nothing stored also has a difference, so it is
+            // tested before partial or it is never reported as failed.
             if ($counter === $numRows) {
                 $status = "success";
-            } elseif ($counter - $numRows != 0) {
-                $status = "partial";
-            } elseif ($numRows == 0) {
+            } elseif ($numRows === 0) {
                 $status = 'failed';
+            } else {
+                $status = "partial";
             }
 
             $apiTrackData = array(

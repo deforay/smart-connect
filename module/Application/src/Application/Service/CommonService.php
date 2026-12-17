@@ -1368,7 +1368,16 @@ class CommonService
                ? (string) $credential['instance_uuid']
                : null;
 
-          $warn = static function (string $field, $sent, $held) use ($context, $data): void {
+          // Once per request for each distinct mismatch. Logged per record, a
+          // misconfigured sender wrote one line for every record of every
+          // batch, over 200,000 lines a day.
+          static $warned = [];
+          $warn = static function (string $field, $sent, $held) use ($context, $data, &$warned): void {
+               $key = $context . '|' . $field . '|' . $sent . '|' . $held;
+               if (isset($warned[$key])) {
+                    return;
+               }
+               $warned[$key] = true;
                AppLogger::logWarning('API record claimed an identity its credential does not hold', [
                     'context' => $context,
                     'field' => $field,
