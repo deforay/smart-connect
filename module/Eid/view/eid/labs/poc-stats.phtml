@@ -58,8 +58,8 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
                     }
                 ?>
                     <tr>
-                        <th style="font-size:14px !important;padding:4px;"><?php echo $statName; ?></th>
-                        <td style="font-size:14px !important;padding:4px;"><?php echo $statValue . $samplePercentage; ?></td>
+                        <th style="font-size:14px !important;padding:4px;"><?php echo $this->escapeHtml($statName); ?></th>
+                        <td style="font-size:14px !important;padding:4px;"><?php echo $this->escapeHtml($statValue . $samplePercentage); ?></td>
                     </tr>
                 <?php } ?>
             </table>
@@ -72,10 +72,10 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
         <div class="display">
             <div class="number">
                 <h3 class="font-blue-sharp">
-                    <span data-counter="counterup" data-value="<?php echo $testedTotal; ?>"><?php echo $testedTotal; ?></span>
+                    <span data-counter="counterup" data-value="<?php echo $this->escapeHtml($testedTotal); ?>"><?php echo $this->escapeHtml($testedTotal); ?></span>
                 </h3>
                 <small class="font-blue-sharp"><?php echo $this->translate('SAMPLES TESTED'); ?></small><br>
-                <!--<small class="font-blue-sharp"><?php echo $testedDate; ?></small>-->
+                <!--<small class="font-blue-sharp"><?php echo $this->escapeHtml($testedDate); ?></small>-->
                 <?php
                 if (trim((string) ($params['daterange'] ?? '')) == '') {
                 ?>
@@ -94,10 +94,10 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
         <div class="display">
             <div class="number">
                 <h3 class="font-red-haze">
-                    <span data-counter="counterup" data-value="<?php echo $rejectedTotal; ?>"><?php echo $rejectedTotal; ?></span>
+                    <span data-counter="counterup" data-value="<?php echo $this->escapeHtml($rejectedTotal); ?>"><?php echo $this->escapeHtml($rejectedTotal); ?></span>
                 </h3>
                 <small class="font-red-haze"><?php echo $this->translate('SAMPLES REJECTED'); ?></small><br>
-                <!--<small class="font-red-haze"><?php echo $rejectedDate; ?></small>-->
+                <!--<small class="font-red-haze"><?php echo $this->escapeHtml($rejectedDate); ?></small>-->
                 <?php
                 if (trim((string) ($params['daterange'] ?? '')) == '') {
                 ?>

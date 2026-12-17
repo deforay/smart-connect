@@ -308,7 +308,7 @@ if (isset($acl) && $acl->isAllowed($role, 'Application\Controller\LogsController
                             data-close-others="true">
                             <img alt="" class="img-circle"
                                 src="<?php echo $this->basePath('assets/img/default-avatar.png'); ?>" />
-                            <span class="username username-hide-on-mobile"> <?php echo $loginContainer->username ?>
+                            <span class="username username-hide-on-mobile"> <?php echo $this->escapeHtml($loginContainer->username); ?>
                             </span>
                             <i class="fa fa-angle-down"></i>
                         </a>
@@ -458,7 +458,7 @@ if (isset($acl) && $acl->isAllowed($role, 'Application\Controller\LogsController
                     : $this->translate("code older than database"); ?>
                 <span style="color:#f3c200;font-weight:bold;margin-left:8px;"
                     title="<?php echo $this->translate("App version"); ?>: <?php echo $this->escapeHtml(APP_VERSION); ?> &middot; <?php echo $this->translate("DB version"); ?>: <?php echo $this->escapeHtml($dbVersion); ?>">
-                    &#9888; <?php echo $this->translate("DB ver."); ?> <?php echo $this->escapeHtml($dbVersion); ?> (<?php echo $versionDrift; ?>)
+                    &#9888; <?php echo $this->translate("DB ver."); ?> <?php echo $this->escapeHtml($dbVersion); ?> (<?php echo $this->escapeHtml($versionDrift); ?>)
                 </span>
             <?php } ?>
         </div>

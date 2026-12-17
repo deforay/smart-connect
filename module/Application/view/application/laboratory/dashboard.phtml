@@ -246,7 +246,7 @@ foreach ($sampleType as $samples) {
         <div class="col-lg-6" id="labHeight">
             <select name="labName[]" id="labName" class="form-control" multiple title="<?php echo $this->translate('Please select one or more labs. Leave blank for All'); ?>">
                 <?php foreach ($labName as $lab) { ?>
-                    <option data-name="<?php echo $lab['facility_name']; ?>" data-district="<?php echo $lab['facility_district']; ?>" value="<?php echo $lab['facility_id']; ?>"><?php echo $lab['facility_code'] . " - " . $lab['facility_name']; ?></option>
+                    <option data-name="<?php echo $this->escapeHtml($lab['facility_name']); ?>" data-district="<?php echo $this->escapeHtml($lab['facility_district']); ?>" value="<?php echo $this->escapeHtml($lab['facility_id']); ?>"><?php echo $this->escapeHtml($lab['facility_code'] . " - " . $lab['facility_name']); ?></option>
                 <?php } ?>
             </select>
         </div>
@@ -258,8 +258,8 @@ foreach ($sampleType as $samples) {
                     <span class="mrp-to"> to </span>
                     <span class="mrp-upperMonth"><?php echo date('M Y'); ?></span>
                 </div>
-                <input type="hidden" value="<?php echo $startDate; ?>" id="mrp-lowerDate" onchange="" />
-                <input type="hidden" value="<?php echo $endDate; ?>" id="mrp-upperDate" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($startDate); ?>" id="mrp-lowerDate" onchange="" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($endDate); ?>" id="mrp-upperDate" />
             </div> -->
             <div class="input-append date" id="dpMonthsStart" data-date-format="M/yyyy" data-date-viewmode="years" data-date-minviewmode="months">
                 <input type="text" class="form-control isRequired readonly" id="mrp-lowerDate" name="mrp-lowerDate" placeholder="Select month & year" title="Please select month and year" readonly="readonly" value="<?php echo date('M-Y', strtotime($startDate)); ?>" />
@@ -294,7 +294,7 @@ foreach ($sampleType as $samples) {
                     <div class="btn-group">
                         <select id="sampleType" class="btn white btn-outline btn-circle btn-sm dropdown-toggle" onchange="getSamplesTestedChart()">
                             <option value=""><?php echo $this->translate('All Sample Types'); ?></option>
-                            <?php echo $sType; ?>
+                            <?php echo $this->escapeHtml($sType); ?>
                         </select>
 
                     </div>
@@ -316,7 +316,7 @@ foreach ($sampleType as $samples) {
                     <div class="btn-group">
                         <select id="sampleTypeVolume" class="btn white btn-outline btn-circle btn-sm dropdown-toggle" onchange="getSamplesTestedPerLabChart();">
                             <option value=""><?php echo $this->translate('All Sample Types'); ?></option>
-                            <?php echo $sType; ?>
+                            <?php echo $this->escapeHtml($sType); ?>
                         </select>
                     </div>
                 </div>
@@ -456,7 +456,7 @@ foreach ($sampleType as $samples) {
                             <?php
                             foreach ($testReason as $test) {
                             ?>
-                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $test['test_reason_name']; ?></option>
+                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $this->escapeHtml($test['test_reason_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -600,7 +600,7 @@ foreach ($sampleType as $samples) {
                                 $year = date('Y');
                                 for ($i = $year; $i >= ($year - 5); $i--) {
                                 ?>
-                                    <option value="<?php echo $i; ?>"><?php echo $i; ?></option>
+                                    <option value="<?php echo $this->escapeHtml($i); ?>"><?php echo $this->escapeHtml($i); ?></option>
                                 <?php
                                 }
 
@@ -613,7 +613,7 @@ foreach ($sampleType as $samples) {
                                     <?php
                                     foreach ($clinicName as $clinic) {
                                     ?>
-                                        <option value="<?php echo $clinic['facility_id']; ?>" data-district="<?php echo $clinic['facility_district']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                        <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>" data-district="<?php echo $this->escapeHtml($clinic['facility_district']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                                     <?php
                                     }
                                     ?>

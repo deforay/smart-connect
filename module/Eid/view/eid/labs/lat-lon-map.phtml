@@ -63,9 +63,9 @@ $endDate = date('Y-m');
             <?php
             foreach ($labName as $lab1) {
             ?>
-                <option data-name="<?php echo $lab1['facility_name']; ?>" value="<?php echo $lab1['facility_id']; ?>" <?php if ($lab1['facility_id'] == $lab) {
+                <option data-name="<?php echo $this->escapeHtml($lab1['facility_name']); ?>" value="<?php echo $this->escapeHtml($lab1['facility_id']); ?>" <?php if ($lab1['facility_id'] == $lab) {
                                                                                                                             echo 'selected';
-                                                                                                                        } ?>><?php echo $lab1['facility_code'] . " - " . $lab1['facility_name']; ?></option>
+                                                                                                                        } ?>><?php echo $this->escapeHtml($lab1['facility_code'] . " - " . $lab1['facility_name']); ?></option>
             <?php
             }
             ?>

@@ -76,12 +76,12 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
 
                         <span class="mrp-icon"><i class="fa fa-calendar"></i> &nbsp;</span>
                         <div class="mrp-monthdisplay ">
-                            <span class="mrp-lowerMonth"><?php echo $startDisplayDate; ?></span>
+                            <span class="mrp-lowerMonth"><?php echo $this->escapeHtml($startDisplayDate); ?></span>
                             <span class="mrp-to"> to </span>
-                            <span class="mrp-upperMonth"><?php echo $endDisplayDate; ?></span>
+                            <span class="mrp-upperMonth"><?php echo $this->escapeHtml($endDisplayDate); ?></span>
                         </div>
-                        <input type="hidden" value="<?php echo $startDate; ?>" id="mrp-lowerDate" />
-                        <input type="hidden" value="<?php echo $endDate; ?>" id="mrp-upperDate" />
+                        <input type="hidden" value="<?php echo $this->escapeHtml($startDate); ?>" id="mrp-lowerDate" />
+                        <input type="hidden" value="<?php echo $this->escapeHtml($endDate); ?>" id="mrp-upperDate" />
                     </div>
                 </div>
                 <div class="form-group col-lg-4">
@@ -91,7 +91,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         if (isset($facilityInfo['provinces']) && !empty($facilityInfo['provinces'])) {
                             foreach ($facilityInfo['provinces'] as $province) {
                         ?>
-                                <option value="<?php echo $province['geo_id']; ?>" <?php echo (in_array($province['geo_id'], $selectedProvinces)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($province['geo_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($province['geo_id']); ?>" <?php echo (in_array($province['geo_id'], $selectedProvinces)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($province['geo_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -103,7 +103,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         if (isset($facilityInfo['provinceDistricts']) && !empty($facilityInfo['provinceDistricts'])) {
                             foreach ($facilityInfo['provinceDistricts'] as $provinceDistrict) {
                         ?>
-                                <option value="<?php echo $provinceDistrict['geo_id']; ?>" <?php echo (in_array($provinceDistrict['geo_id'], $selectedDistricts)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($provinceDistrict['geo_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($provinceDistrict['geo_id']); ?>" <?php echo (in_array($provinceDistrict['geo_id'], $selectedDistricts)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($provinceDistrict['geo_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -117,7 +117,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         if (isset($facilityInfo['labs']) && count($facilityInfo['labs']) > 0) {
                             foreach ($facilityInfo['labs'] as $labs) {
                         ?>
-                                <option value="<?php echo $labs['facility_id']; ?>" <?php echo (in_array($labs['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($labs['facility_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($labs['facility_id']); ?>" <?php echo (in_array($labs['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($labs['facility_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -142,7 +142,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         if (isset($facilityInfo['clinics']) && !empty($facilityInfo['clinics'])) {
                             foreach ($facilityInfo['clinics'] as $clinics) {
                         ?>
-                                <option value="<?php echo $clinics['facility_id']; ?>"><?php echo ucwords($clinics['facility_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinics['facility_id']); ?>"><?php echo $this->escapeHtml(ucwords($clinics['facility_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -154,7 +154,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         <?php
                         foreach ($currentRegimen as $regimen) {
                         ?>
-                            <option value="<?php echo base64_encode($regimen['art_code']); ?>"><?php echo $regimen['art_code']; ?></option>
+                            <option value="<?php echo base64_encode($regimen['art_code']); ?>"><?php echo $this->escapeHtml($regimen['art_code']); ?></option>
                         <?php
                         }
                         ?>
@@ -200,7 +200,7 @@ if (isset($facilityInfo['labDistricts']) && count($facilityInfo['labDistricts'])
                         <?php
                         foreach ($sampleType as $samples) {
                         ?>
-                            <option value="<?php echo base64_encode($samples['sample_id']); ?>"><?php echo $samples['sample_name']; ?></option>
+                            <option value="<?php echo base64_encode($samples['sample_id']); ?>"><?php echo $this->escapeHtml($samples['sample_name']); ?></option>
                         <?php
                         }
                         ?>

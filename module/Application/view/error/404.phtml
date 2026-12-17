@@ -1,5 +1,5 @@
 <h1><?php echo $this->translate('A 404 error occurred') ?></h1>
-<h2><?php echo $this->message ?></h2>
+<h2><?php echo $this->escapeHtml($this->message); ?></h2>
 
 <?php if (isset($this->reason) && $this->reason): ?>
 
@@ -24,7 +24,7 @@ switch ($this->reason) {
 }
 ?>
 
-<p><?php echo $reasonMessage ?></p>
+<p><?php echo $this->escapeHtml($reasonMessage); ?></p>
 
 <?php endif ?>
 
@@ -55,15 +55,15 @@ if (isset($this->controller_class)
 <dl>
     <dt><?php echo $this->translate('File') ?>:</dt>
     <dd>
-        <pre class="prettyprint linenums"><?php echo $this->exception->getFile() ?>:<?php echo $this->exception->getLine() ?></pre>
+        <pre class="prettyprint linenums"><?php echo $this->escapeHtml($this->exception->getFile()); ?>:<?php echo $this->escapeHtml($this->exception->getLine()); ?></pre>
     </dd>
     <dt><?php echo $this->translate('Message') ?>:</dt>
     <dd>
-        <pre class="prettyprint linenums"><?php echo $this->exception->getMessage() ?></pre>
+        <pre class="prettyprint linenums"><?php echo $this->escapeHtml($this->exception->getMessage()); ?></pre>
     </dd>
     <dt><?php echo $this->translate('Stack trace') ?>:</dt>
     <dd>
-        <pre class="prettyprint linenums"><?php echo $this->exception->getTraceAsString() ?></pre>
+        <pre class="prettyprint linenums"><?php echo $this->escapeHtml($this->exception->getTraceAsString()); ?></pre>
     </dd>
 </dl>
 <?php
@@ -80,15 +80,15 @@ if (isset($this->controller_class)
         <dl>
             <dt><?php echo $this->translate('File') ?>:</dt>
             <dd>
-                <pre class="prettyprint linenums"><?php echo $e->getFile() ?>:<?php echo $e->getLine() ?></pre>
+                <pre class="prettyprint linenums"><?php echo $this->escapeHtml($e->getFile()); ?>:<?php echo $this->escapeHtml($e->getLine()); ?></pre>
             </dd>
             <dt><?php echo $this->translate('Message') ?>:</dt>
             <dd>
-                <pre class="prettyprint linenums"><?php echo $e->getMessage() ?></pre>
+                <pre class="prettyprint linenums"><?php echo $this->escapeHtml($e->getMessage()); ?></pre>
             </dd>
             <dt><?php echo $this->translate('Stack trace') ?>:</dt>
             <dd>
-                <pre class="prettyprint linenums"><?php echo $e->getTraceAsString() ?></pre>
+                <pre class="prettyprint linenums"><?php echo $this->escapeHtml($e->getTraceAsString()); ?></pre>
             </dd>
         </dl>
     </li>

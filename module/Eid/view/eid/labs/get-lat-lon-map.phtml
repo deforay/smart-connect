@@ -21,19 +21,19 @@
         <tbody>
             <?php foreach ($result as $row) { ?>
                 <tr>
-                    <td><?= $row['lab_name']; ?></td>
-                    <td><?= $row['lab_code']; ?></td>
-                    <td><?= $row['geo_name']; ?></td>
-                    <td class="center"><?= $row['total']; ?></td>
-                    <td class="center"><?= $row['rejected']; ?></td>
-                    <td class="center"><?= $row['total_valid_tests']; ?></td>
-                    <td class="center"><?= $row['initial_pcr']; ?></td>
-                    <td class="center"><?= $row['initial_pcr_positives']; ?></td>
-                    <td class="center"><?= $row['second_third_pcr']; ?></td>
-                    <td class="center"><?= $row['second_third_pcr_positives']; ?></td>
-                    <td class="center"><?= $row['valid_outcomes']; ?></td>
-                    <td><?= $row['contact_person']; ?></td>
-                    <td><?= $row['facility_mobile_numbers']; ?></td>
+                    <td><?php echo $this->escapeHtml($row['lab_name']); ?></td>
+                    <td><?php echo $this->escapeHtml($row['lab_code']); ?></td>
+                    <td><?php echo $this->escapeHtml($row['geo_name']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['total']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['rejected']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['total_valid_tests']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['initial_pcr']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['initial_pcr_positives']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['second_third_pcr']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['second_third_pcr_positives']); ?></td>
+                    <td class="center"><?php echo $this->escapeHtml($row['valid_outcomes']); ?></td>
+                    <td><?php echo $this->escapeHtml($row['contact_person']); ?></td>
+                    <td><?php echo $this->escapeHtml($row['facility_mobile_numbers']); ?></td>
                 </tr>
             <?php } ?>
         </tbody>

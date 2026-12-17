@@ -107,7 +107,7 @@
                                     <div class="form-group">
                                         <label for="roleName" class="col-lg-4 control-label"><?php echo $this->translate('Role Name'); ?> <span class="font-red-mint">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="roleName" name="roleName" placeholder="<?php echo $this->translate('Role Name'); ?>" title="<?php echo $this->translate('Please enter role name'); ?>" value="<?php echo $result->role_name; ?>" onblur="checkNameValidation('dash_user_roles','role_name',this,'<?php echo "role_id##" . $result->role_id; ?>','<?php echo $this->translate('The role name that you entered already exists.Enter another name'); ?>',null)" />
+                                            <input type="text" class="form-control isRequired" id="roleName" name="roleName" placeholder="<?php echo $this->translate('Role Name'); ?>" title="<?php echo $this->translate('Please enter role name'); ?>" value="<?php echo $this->escapeHtml($result->role_name); ?>" onblur="checkNameValidation('dash_user_roles','role_name',this,'<?php echo $this->escapeHtml("role_id##" . $result->role_id); ?>','<?php echo $this->translate('The role name that you entered already exists.Enter another name'); ?>',null)" />
                                             <input type="hidden" class="form-control" id="roleId" name="roleId" value="<?php echo base64_encode($result->role_id); ?>" />
 
                                         </div>
@@ -117,7 +117,7 @@
                                     <div class="form-group">
                                         <label for="roleCode" class="col-lg-4 control-label"><?php echo $this->translate('Role Code'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="roleCode" name="roleCode" placeholder="<?php echo $this->translate('Role Code'); ?>" title="<?php echo $this->translate('Please enter role code'); ?>" value="<?php echo $result->role_code; ?>" onblur="checkNameValidation('dash_user_roles','role_code',this,'<?php echo "role_id##" . $result->role_id; ?>','<?php echo $this->translate('The code that you entered already exists.Try another code'); ?>',null)" />
+                                            <input type="text" class="form-control" id="roleCode" name="roleCode" placeholder="<?php echo $this->translate('Role Code'); ?>" title="<?php echo $this->translate('Please enter role code'); ?>" value="<?php echo $this->escapeHtml($result->role_code); ?>" onblur="checkNameValidation('dash_user_roles','role_code',this,'<?php echo $this->escapeHtml("role_id##" . $result->role_id); ?>','<?php echo $this->translate('The code that you entered already exists.Try another code'); ?>',null)" />
                                         </div>
                                     </div>
                                 </div>
@@ -159,7 +159,7 @@
 											<tr class="togglerTr">
 												<th style="background-color:#eee;">
 													<div class="card-header">
-														<h4 class="card-title" style="font-weight: bold;"><?php echo ucwords($value['display_name'])  ?></h4>
+														<h4 class="card-title" style="font-weight: bold;"><?php echo $this->escapeHtml(ucwords($value['display_name'])); ?></h4>
 														<div class="card-actions">
 															<div class="super-switch privilege-switch pull-right">
 																<?php 
@@ -180,7 +180,7 @@
 												</th>
 											</tr>
 											<tr>
-												<td style="text-align:center;vertical-align:middle;" class="privilegesNode" id="<?php echo $displayName; ?>">
+												<td style="text-align:center;vertical-align:middle;" class="privilegesNode" id="<?php echo $this->escapeHtml($displayName); ?>">
 													<div class="row ">
 													<?php foreach ($value['privileges'] as $privilege) { 
 														$isPrivilegeMatched = false;
@@ -213,7 +213,7 @@
 														?>
 														
 														<div class="col-md-3 privilege-div">
-															<strong class="privilege-label"><?php echo ucwords($privilege['display_name'])  ?></strong>
+															<strong class="privilege-label"><?php echo $this->escapeHtml(ucwords($privilege['display_name'])); ?></strong>
 															<br>
 															<div class="privilege-switch" style="margin: 30px 0 36px 90px;">
 																<?php

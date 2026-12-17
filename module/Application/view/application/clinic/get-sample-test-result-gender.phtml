@@ -144,13 +144,13 @@ if (isset($result) && !empty($result)) {
                                             echo $count . ",";
                                         }
                                         ?>],
-                                stack: '<?php echo $gender[$i]; ?>',
+                                stack: '<?php echo $this->escapeHtml($gender[$i]); ?>',
                                 <?php if (strpos($key, '< 1000') !== false) { ?>
-                                    color: '<?php echo $less1000[$gender[$i]]; ?>'
+                                    color: '<?php echo $this->escapeHtml($less1000[$gender[$i]]); ?>'
                                 <?php
                                     } else if (strpos($key, '>= 1000') !== false) {
                                 ?>
-                                    color: '<?php echo $more1000[$gender[$i]]; ?>'
+                                    color: '<?php echo $this->escapeHtml($more1000[$gender[$i]]); ?>'
                                 <?php } else { ?>
                                     color: 'red'
                                 <?php } ?>

@@ -127,15 +127,15 @@ if (isset($result[0]['approvedBy']) && trim($result[0]['approvedBy']) != '') {
                               <div class="row">
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Sample No'); ?>.</span>
-                                        <p><?php echo $result[0]['sample_code']; ?></p>
+                                        <p><?php echo $this->escapeHtml($result[0]['sample_code']); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Sample Collection Date'); ?></span>
-                                        <p><?php echo $sampleCollectionDate; ?></p>
+                                        <p><?php echo $this->escapeHtml($sampleCollectionDate); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('ART (TRACNET) No'); ?>.</span>
-                                        <p><?php echo $result[0]['patient_art_no']; ?></p>
+                                        <p><?php echo $this->escapeHtml($result[0]['patient_art_no']); ?></p>
                                    </div>
                               </div>
 
@@ -143,23 +143,23 @@ if (isset($result[0]['approvedBy']) && trim($result[0]['approvedBy']) != '') {
 
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Patient First Name & Last Name'); ?></span>
-                                        <p><?php echo $patientFirstName . " " . $patientLastName; ?></p>
+                                        <p><?php echo $this->escapeHtml($patientFirstName . " " . $patientLastName); ?></p>
                                    </div>
 
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Mobile No'); ?>.</span>
-                                        <p><?php echo $patientMobileNumber; ?></p>
+                                        <p><?php echo $this->escapeHtml($patientMobileNumber); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Age'); ?></span>
-                                        <p><?php echo $age; ?></p>
+                                        <p><?php echo $this->escapeHtml($age); ?></p>
                                    </div>
                               </div>
 
                               <div class="row">
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Sex'); ?></span>
-                                        <p><?php echo ucwords(str_replace("_", " ", $result[0]['patient_gender'])); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords(str_replace("_", " ", $result[0]['patient_gender']))); ?></p>
                                    </div>
                               </div>
 
@@ -168,73 +168,73 @@ if (isset($result[0]['approvedBy']) && trim($result[0]['approvedBy']) != '') {
                                    <h6></h6>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Clinic/Health Center Code'); ?></span>
-                                        <p><?php echo $result[0]['facility_code']; ?></p>
+                                        <p><?php echo $this->escapeHtml($result[0]['facility_code']); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Province/State'); ?></span>
-                                        <p><?php echo ucwords($result[0]['provinceName']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords($result[0]['provinceName'])); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('District/County'); ?></span>
-                                        <p><?php echo ucwords($result[0]['districtName']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords($result[0]['districtName'])); ?></p>
                                    </div>
                               </div>
 
                               <div class="row">
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Clinic/Health Center Name'); ?></span>
-                                        <p><?php echo ucwords($result[0]['facility_name']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords($result[0]['facility_name'])); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Clinician Name'); ?></span>
-                                        <p><?php echo ucwords($result[0]['request_clinician_name']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords($result[0]['request_clinician_name'])); ?></p>
                                    </div>
                               </div>
                               <div class="row">
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Sample Receipt Date'); ?></span>
-                                        <p><?php echo $sampleReceivedDate; ?></p>
+                                        <p><?php echo $this->escapeHtml($sampleReceivedDate); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Sample Test Date'); ?></span>
-                                        <p><?php echo $sampleTestedDate; ?></p>
+                                        <p><?php echo $this->escapeHtml($sampleTestedDate); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Specimen Type'); ?></span>
-                                        <p><?php echo ucwords($result[0]['sample_name']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucwords($result[0]['sample_name'])); ?></p>
                                    </div>
                               </div>
                               <div class="row">
                                    <?php if ($result[0]['reason_for_sample_rejection'] != null && trim($result[0]['reason_for_sample_rejection']) != '' && (int)$result[0]['reason_for_sample_rejection'] > 0) { ?>
                                         <div class="col-md-4">
                                              <span class="labelTxt"><?php echo $this->translate('Sample Rejection'); ?></span>
-                                             <p><?php echo ucwords($result[0]['rejection_reason_name']); ?></p>
+                                             <p><?php echo $this->escapeHtml(ucwords($result[0]['rejection_reason_name'])); ?></p>
                                         </div>
                                         <?php if (isset($result[0]['rejectionFacilityName']) && $result[0]['rejectionFacilityName'] != null && trim($result[0]['rejectionFacilityName']) != '') { ?>
                                              <div class="col-md-4">
                                                   <span class="labelTxt"><?php echo $this->translate('Rejection Facility'); ?></span>
-                                                  <p><?php echo ucwords($result[0]['rejectionFacilityName']); ?></p>
+                                                  <p><?php echo $this->escapeHtml(ucwords($result[0]['rejectionFacilityName'])); ?></p>
                                              </div>
                                         <?php } ?>
                                    <?php } else { ?>
                                         <div class="col-md-4">
                                              <span class="labelTxt"><?php echo $this->translate('Platform'); ?></span>
-                                             <p><?php echo ucwords($result[0]['vl_test_platform']); ?></p>
+                                             <p><?php echo $this->escapeHtml(ucwords($result[0]['vl_test_platform'])); ?></p>
                                         </div>
                                         <div class="col-md-4">
                                              <span class="labelTxt"><?php echo $this->translate('VIRAL LOAD RESULT (copies/ml)'); ?></span>
-                                             <p><?php echo $result[0]['result']; ?></p>
+                                             <p><?php echo $this->escapeHtml($result[0]['result']); ?></p>
                                         </div>
                                         <div class="col-md-4">
                                              <span class="labelTxt"><?php echo $this->translate('Approved By'); ?></span>
-                                             <p><?php echo $resultApprovedBy; ?></p>
+                                             <p><?php echo $this->escapeHtml($resultApprovedBy); ?></p>
                                         </div>
                                    <?php } ?>
                               </div>
                               <div class="row">
                                    <div class="col-md-10">
                                         <span class="labelTxt"><?php echo $this->translate('Lab Comments'); ?></span>
-                                        <p><?php echo ucfirst($result[0]['approver_comments']); ?></p>
+                                        <p><?php echo $this->escapeHtml(ucfirst($result[0]['approver_comments'])); ?></p>
                                    </div>
                               </div>
                               <span style="line-height:2px;border-bottom:2px solid #d3d3d3" class="col-sm-12"></span>
@@ -242,11 +242,11 @@ if (isset($result[0]['approvedBy']) && trim($result[0]['approvedBy']) != '') {
                                    <h4><?php echo $this->translate('Previous Result'); ?></h4>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Date of Last Viral Load Test'); ?></span>
-                                        <p><?php echo $lastViralLoadDate; ?></p>
+                                        <p><?php echo $this->escapeHtml($lastViralLoadDate); ?></p>
                                    </div>
                                    <div class="col-md-4">
                                         <span class="labelTxt"><?php echo $this->translate('Result of previous viral load(copies/ml)'); ?> </span>
-                                        <p><?php echo $result[0]['last_viral_load_result']; ?></p>
+                                        <p><?php echo $this->escapeHtml($result[0]['last_viral_load_result']); ?></p>
                                    </div>
                               </div>
 

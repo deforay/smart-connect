@@ -14,11 +14,11 @@ foreach ($result as $aRow) {
 foreach ($syncResult as $sourceFrom => $syncRows) {
 ?>
 
-    <table aria-describedby="<?= $sourceFrom; ?>" id="<?= strtolower($sourceFrom); ?>" class="datatable table table-striped table-bordered table-hover table-checkable order-column">
+    <table aria-describedby="<?php echo $this->escapeHtml($sourceFrom); ?>" id="<?php echo $this->escapeHtml(strtolower($sourceFrom)); ?>" class="datatable table table-striped table-bordered table-hover table-checkable order-column">
         <thead>
             <tr>
                 <th colspan="7">
-                    <h2><?= $sourceFrom; ?></h2>
+                    <h2><?php echo $this->escapeHtml($sourceFrom); ?></h2>
                 </th>
             </tr>
             <tr>
@@ -46,7 +46,7 @@ foreach ($syncResult as $sourceFrom => $syncRows) {
                 }
             ?>
                 <tr class="" data-facilityId="<?php echo base64_encode($aRow['facility_id']); ?>">
-                    <td style="vertical-align:middle;"><?= $color . " " . $this->escapeHtml($aRow['labName']) ?></td>
+                    <td style="vertical-align:middle;"><?php echo $this->escapeHtml($color . " " . $this->escapeHtml($aRow['labName'])); ?></td>
                     <td style="vertical-align:middle;"><?= $this->humanReadableDateFormat($aRow['latest'], true); ?></td>
                     <?php if (!empty($aRow['last_5_syncs'])) : ?>
                         <?php
@@ -55,7 +55,7 @@ foreach ($syncResult as $sourceFrom => $syncRows) {
                             <?php if (isset($syncs[$i])) : ?>
                                 <td>
                                     <?= $this->humanReadableDateFormat($syncs[$i]['received_on'], true); ?>
-                                    <?= (isset($syncs[$i]['number_of_records_processed']) && $syncs[$i]['number_of_records_processed'] > 0) ? "<br> (" . $syncs[$i]['number_of_records_processed'] . " " . $this->translate('records') . ') ' : ''; ?>
+                                    <?php echo $this->escapeHtml((isset($syncs[$i]['number_of_records_processed']) && $syncs[$i]['number_of_records_processed'] > 0) ? "<br> (" . $syncs[$i]['number_of_records_processed'] . " " . $this->translate('records') . ') ' : ''); ?>
                                 </td>
                             <?php else : ?>
                                 <td></td>

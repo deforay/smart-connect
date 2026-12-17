@@ -176,12 +176,12 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
             <!-- <div id="sla-date-range" class="mrp-container form-control">
                 <span class="mrp-icon"><i class="fa fa-calendar"></i> &nbsp;</span>
                 <div class="mrp-monthdisplay ">
-                    <span class="mrp-lowerMonth"><?php echo $MONTHS[$startMonth]; ?> <?php echo $startYear; ?></span>
+                    <span class="mrp-lowerMonth"><?php echo $this->escapeHtml($MONTHS[$startMonth]); ?> <?php echo $this->escapeHtml($startYear); ?></span>
                     <span class="mrp-to"> to </span>
-                    <span class="mrp-upperMonth"><?php echo $MONTHS[$endMonth]; ?> <?php echo $endYear; ?></span>
+                    <span class="mrp-upperMonth"><?php echo $this->escapeHtml($MONTHS[$endMonth]); ?> <?php echo $this->escapeHtml($endYear); ?></span>
                 </div>
-                <input type="hidden" value="<?php echo $startDate; ?>" id="mrp-lowerDate" onchange="" />
-                <input type="hidden" value="<?php echo $endDate; ?>" id="mrp-upperDate" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($startDate); ?>" id="mrp-lowerDate" onchange="" />
+                <input type="hidden" value="<?php echo $this->escapeHtml($endDate); ?>" id="mrp-upperDate" />
             </div> -->
             <div class="input-append date" id="dpMonthsStart" data-date-format="M/yyyy" data-date-viewmode="years" data-date-minviewmode="months">
                 <input type="text" class="form-control isRequired readonly" id="mrp-lowerDate" name="mrp-lowerDate" placeholder="Select month & year" title="Please select month and year" readonly="readonly" value="<?php echo date('M-Y', strtotime($startDate)); ?>" />
@@ -214,19 +214,19 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
         </li>
         <li role="presentation">
             <a href="#suppressionRateTab" aria-controls="suppressionRateTab" onclick="getSuppressionRateTab();" role="tab" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $suppressedSamplepercentage; ?>%</h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($suppressedSamplepercentage); ?>%</h3>
                 <?php echo $this->translate('Suppression Rate'); ?>
             </a>
         </li>
         <li role="presentation">
             <a href="#samplesRejectedTab" aria-controls="messages" onclick="getRejectionRateTab();" role="tab" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $rejectionPercentage; ?>%</h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($rejectionPercentage); ?>%</h3>
                 <?php echo $this->translate('Rejection Rate'); ?>
             </a>
         </li>
         <li role="presentation">
             <a href="#currentRegimenTab" aria-controls="messages" role="tab" onclick="getCurrentRegimenTab();" data-toggle="tab">
-                <h3 class="tabPercentageVal"><?php echo $firstLineCurrentRegimenPercentage; ?>% <span style="font-size:14px;"><?php echo $this->translate('on 1st Line'); ?></span></h3>
+                <h3 class="tabPercentageVal"><?php echo $this->escapeHtml($firstLineCurrentRegimenPercentage); ?>% <span style="font-size:14px;"><?php echo $this->translate('on 1st Line'); ?></span></h3>
                 <?php echo $this->translate('Current Regimen'); ?>
             </a>
         </li>
@@ -246,7 +246,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -376,7 +376,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -503,7 +503,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -627,7 +627,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <?php
                             foreach ($clinicName as $clinic) {
                             ?>
-                                <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                             <?php
                             }
                             ?>
@@ -722,35 +722,35 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">NS</td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['1stLineofNotSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo (($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) > 0) ? round(((($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) / ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'])) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['1stLineofNotSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['otherLineofNotSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] / ($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) > 0) ? round(((($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) / ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'])) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">S</td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['1stLineofSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['1stLineofSuppressed'] / ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['2ndLineofSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] / ($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['otherLineofSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['otherLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['otherLineofSuppressed'] / ($allLineofTreatmentInfo[0]['otherLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'])) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo (($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']) > 0) ? round(((($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']) / ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'])) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['1stLineofSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['1stLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['1stLineofSuppressed'] / ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['2ndLineofSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] / ($allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['otherLineofSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['otherLineofSuppressed'] > 0) ? round((($allLineofTreatmentInfo[0]['otherLineofSuppressed'] / ($allLineofTreatmentInfo[0]['otherLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'])) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']) > 0) ? round(((($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']) / ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'])) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <th style="text-align:center;font-size:11px;"><?php echo $this->translate('Total'); ?></th>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed']; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['1stLineofSuppressed']); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed']; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed']); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($allLineofTreatmentInfo[0]['otherLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) + ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed']); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($allLineofTreatmentInfo[0]['1stLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofNotSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofNotSuppressed']) + ($allLineofTreatmentInfo[0]['1stLineofSuppressed'] + $allLineofTreatmentInfo[0]['2ndLineofSuppressed'] + $allLineofTreatmentInfo[0]['otherLineofSuppressed'])); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
                                     </tr>
                                 </tbody>
@@ -760,10 +760,10 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <td colspan="<?php echo ($adult1stLineofTreatmentTotal > 0) ? (2 * $adult1stLineofTreatmentTotal) + 3 : 3; ?>" style="font-size:11px;"><?php echo $this->translate('By first line regimens [Adult & Paeds]'); ?></td>
+                                        <td colspan="<?php echo $this->escapeHtml(($adult1stLineofTreatmentTotal > 0) ? (2 * $adult1stLineofTreatmentTotal) + 3 : 3); ?>" style="font-size:11px;"><?php echo $this->translate('By first line regimens [Adult & Paeds]'); ?></td>
                                     </tr>
                                     <tr>
-                                        <th colspan="<?php echo ($adult1stLineofTreatmentTotal > 0) ? (2 * $adult1stLineofTreatmentTotal) + 3 : 3; ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('1st Line (ADULT)'); ?></th>
+                                        <th colspan="<?php echo $this->escapeHtml(($adult1stLineofTreatmentTotal > 0) ? (2 * $adult1stLineofTreatmentTotal) + 3 : 3); ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('1st Line (ADULT)'); ?></th>
                                     </tr>
                                     <tr>
                                         <th></th>
@@ -771,7 +771,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult'] as $adult1stLineofTreatment) {
                                         ?>
-                                                <th colspan="2" style="font-size:11px;"><?php echo $adult1stLineofTreatment['current_regimen']; ?></th>
+                                                <th colspan="2" style="font-size:11px;"><?php echo $this->escapeHtml($adult1stLineofTreatment['current_regimen']); ?></th>
                                         <?php }
                                         } ?>
                                         <th colspan="2" style="text-align:center;font-size:11px;"><?php echo $this->translate('Others'); ?></th>
@@ -797,8 +797,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult'] as $adult1stLineofTreatmentNotSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed']) && $adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] + $adult1stLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed']) && $adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($adult1stLineofTreatmentNotSuppressed['totalNotSuppressed'] + $adult1stLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
                                         <?php
@@ -811,8 +811,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                             }
                                         }
                                         ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult1stLineofTreatmentOthersNotSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalAdult1stLineofTreatmentOthersNotSuppressed > 0) ? round((($totalAdult1stLineofTreatmentOthersNotSuppressed / ($totalAdult1stLineofTreatmentOthersNotSuppressed + $totalAdult1stLineofTreatmentOthersSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult1stLineofTreatmentOthersNotSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalAdult1stLineofTreatmentOthersNotSuppressed > 0) ? round((($totalAdult1stLineofTreatmentOthersNotSuppressed / ($totalAdult1stLineofTreatmentOthersNotSuppressed + $totalAdult1stLineofTreatmentOthersSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">S</td>
@@ -820,12 +820,12 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult1stLineofTreatmentResult'] as $adult1stLineofTreatmentSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult1stLineofTreatmentSuppressed['totalSuppressed'])) ? $adult1stLineofTreatmentSuppressed['totalSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult1stLineofTreatmentSuppressed['totalSuppressed']) && $adult1stLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($adult1stLineofTreatmentSuppressed['totalSuppressed'] / ($adult1stLineofTreatmentSuppressed['totalSuppressed'] + $adult1stLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult1stLineofTreatmentSuppressed['totalSuppressed'])) ? $adult1stLineofTreatmentSuppressed['totalSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult1stLineofTreatmentSuppressed['totalSuppressed']) && $adult1stLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($adult1stLineofTreatmentSuppressed['totalSuppressed'] / ($adult1stLineofTreatmentSuppressed['totalSuppressed'] + $adult1stLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult1stLineofTreatmentOthersSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalAdult1stLineofTreatmentOthersSuppressed > 0) ? round((($totalAdult1stLineofTreatmentOthersSuppressed / ($totalAdult1stLineofTreatmentOthersSuppressed + $totalAdult1stLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult1stLineofTreatmentOthersSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalAdult1stLineofTreatmentOthersSuppressed > 0) ? round((($totalAdult1stLineofTreatmentOthersSuppressed / ($totalAdult1stLineofTreatmentOthersSuppressed + $totalAdult1stLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <th style="text-align:center;font-size:11px;"><?php echo $this->translate('Total'); ?></th>
@@ -835,11 +835,11 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                                 $adult1stLineNotSuppressed = (isset($adult1stLineofTreatmentGrandTotal['totalNotSuppressed'])) ? $adult1stLineofTreatmentGrandTotal['totalNotSuppressed'] : 0;
                                                 $adult1stLineSuppressed = (isset($adult1stLineofTreatmentGrandTotal['totalSuppressed'])) ? $adult1stLineofTreatmentGrandTotal['totalSuppressed'] : 0;
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo $adult1stLineNotSuppressed + $adult1stLineSuppressed; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($adult1stLineNotSuppressed + $adult1stLineSuppressed); ?></td>
                                                 <td style="text-align:center;font-size:11px;"></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult1stLineofTreatmentOthersNotSuppressed + $totalAdult1stLineofTreatmentOthersSuppressed; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult1stLineofTreatmentOthersNotSuppressed + $totalAdult1stLineofTreatmentOthersSuppressed); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
                                     </tr>
                                 </tbody>
@@ -848,10 +848,10 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <td colspan="<?php echo ($paeds1stLineofTreatmentTotal > 0) ? (2 * $paeds1stLineofTreatmentTotal) + 3 : 3; ?>"></td>
+                                        <td colspan="<?php echo $this->escapeHtml(($paeds1stLineofTreatmentTotal > 0) ? (2 * $paeds1stLineofTreatmentTotal) + 3 : 3); ?>"></td>
                                     </tr>
                                     <tr>
-                                        <th colspan="<?php echo ($paeds1stLineofTreatmentTotal > 0) ? (2 * $paeds1stLineofTreatmentTotal) + 3 : 3; ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('1st Line (PAEDS)'); ?></th>
+                                        <th colspan="<?php echo $this->escapeHtml(($paeds1stLineofTreatmentTotal > 0) ? (2 * $paeds1stLineofTreatmentTotal) + 3 : 3); ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('1st Line (PAEDS)'); ?></th>
                                     </tr>
                                     <tr>
                                         <th></th>
@@ -859,7 +859,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult'] as $paeds1stLineofTreatment) {
                                         ?>
-                                                <th colspan="2" style="font-size:11px;"><?php echo $paeds1stLineofTreatment['current_regimen']; ?></th>
+                                                <th colspan="2" style="font-size:11px;"><?php echo $this->escapeHtml($paeds1stLineofTreatment['current_regimen']); ?></th>
                                         <?php }
                                         } ?>
                                         <th colspan="2" style="text-align:center;font-size:11px;"><?php echo $this->translate('Others'); ?></th>
@@ -885,8 +885,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult'] as $paeds1stLineofTreatmentNotSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed']) && $paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] + $paeds1stLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed']) && $paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($paeds1stLineofTreatmentNotSuppressed['totalNotSuppressed'] + $paeds1stLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
                                         <?php
@@ -899,8 +899,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                             }
                                         }
                                         ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds1stLineofTreatmentOthersNotSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalPaeds1stLineofTreatmentOthersNotSuppressed > 0) ? round((($totalPaeds1stLineofTreatmentOthersNotSuppressed / ($totalPaeds1stLineofTreatmentOthersNotSuppressed + $totalPaeds1stLineofTreatmentOthersSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds1stLineofTreatmentOthersNotSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalPaeds1stLineofTreatmentOthersNotSuppressed > 0) ? round((($totalPaeds1stLineofTreatmentOthersNotSuppressed / ($totalPaeds1stLineofTreatmentOthersNotSuppressed + $totalPaeds1stLineofTreatmentOthersSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">S</td>
@@ -908,12 +908,12 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds1stLineofTreatmentResult'] as $paeds1stLineofTreatmentSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds1stLineofTreatmentSuppressed['totalSuppressed'])) ? $paeds1stLineofTreatmentSuppressed['totalSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds1stLineofTreatmentSuppressed['totalSuppressed']) && $paeds1stLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($paeds1stLineofTreatmentSuppressed['totalSuppressed'] / ($paeds1stLineofTreatmentSuppressed['totalSuppressed'] + $paeds1stLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds1stLineofTreatmentSuppressed['totalSuppressed'])) ? $paeds1stLineofTreatmentSuppressed['totalSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds1stLineofTreatmentSuppressed['totalSuppressed']) && $paeds1stLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($paeds1stLineofTreatmentSuppressed['totalSuppressed'] / ($paeds1stLineofTreatmentSuppressed['totalSuppressed'] + $paeds1stLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds1stLineofTreatmentOthersSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalPaeds1stLineofTreatmentOthersSuppressed > 0) ? round((($totalPaeds1stLineofTreatmentOthersSuppressed / ($totalPaeds1stLineofTreatmentOthersSuppressed + $totalPaeds1stLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds1stLineofTreatmentOthersSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalPaeds1stLineofTreatmentOthersSuppressed > 0) ? round((($totalPaeds1stLineofTreatmentOthersSuppressed / ($totalPaeds1stLineofTreatmentOthersSuppressed + $totalPaeds1stLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <th style="text-align:center;font-size:11px;"><?php echo $this->translate('Total'); ?></th>
@@ -923,11 +923,11 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                                 $paeds1stLineNotSuppressed = (isset($paeds1stLineofTreatmentTotal['totalNotSuppressed'])) ? $paeds1stLineofTreatmentTotal['totalNotSuppressed'] : 0;
                                                 $paeds1stLineSuppressed = (isset($paeds1stLineofTreatmentTotal['totalSuppressed'])) ? $paeds1stLineofTreatmentTotal['totalSuppressed'] : 0;
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo $paeds1stLineNotSuppressed + $paeds1stLineSuppressed; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($paeds1stLineNotSuppressed + $paeds1stLineSuppressed); ?></td>
                                                 <td style="text-align:center;font-size:11px;"></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds1stLineofTreatmentOthersNotSuppressed + $totalPaeds1stLineofTreatmentOthersSuppressed; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds1stLineofTreatmentOthersNotSuppressed + $totalPaeds1stLineofTreatmentOthersSuppressed); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
                                     </tr>
                                 </tbody>
@@ -937,10 +937,10 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <td colspan="<?php echo ($adult2ndLineofTreatmentTotal > 0) ? (2 * $adult2ndLineofTreatmentTotal) + 3 : 3; ?>" style="font-size:11px;"><?php echo $this->translate('By second line regimens [Adult & Paeds] & Others'); ?></td>
+                                        <td colspan="<?php echo $this->escapeHtml(($adult2ndLineofTreatmentTotal > 0) ? (2 * $adult2ndLineofTreatmentTotal) + 3 : 3); ?>" style="font-size:11px;"><?php echo $this->translate('By second line regimens [Adult & Paeds] & Others'); ?></td>
                                     </tr>
                                     <tr>
-                                        <th colspan="<?php echo ($adult2ndLineofTreatmentTotal > 0) ? (2 * $adult2ndLineofTreatmentTotal) + 3 : 3; ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('2nd Line (ADULT)'); ?></th>
+                                        <th colspan="<?php echo $this->escapeHtml(($adult2ndLineofTreatmentTotal > 0) ? (2 * $adult2ndLineofTreatmentTotal) + 3 : 3); ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('2nd Line (ADULT)'); ?></th>
                                     </tr>
                                     <tr>
                                         <th></th>
@@ -948,7 +948,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult'] as $adult2ndLineofTreatment) {
                                         ?>
-                                                <th colspan="2" style="font-size:11px;"><?php echo $adult2ndLineofTreatment['current_regimen']; ?></th>
+                                                <th colspan="2" style="font-size:11px;"><?php echo $this->escapeHtml($adult2ndLineofTreatment['current_regimen']); ?></th>
                                         <?php }
                                         } ?>
                                         <th colspan="2" style="text-align:center;font-size:11px;"><?php echo $this->translate('Others'); ?></th>
@@ -974,8 +974,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult'] as $adult2ndLineofTreatmentNotSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed']) && $adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] + $adult2ndLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed']) && $adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($adult2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] + $adult2ndLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
                                         <?php
@@ -988,8 +988,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                             }
                                         }
                                         ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult2ndLineofTreatmentOthersNotSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalAdult2ndLineofTreatmentOthersNotSuppressed > 0) ? round((($totalAdult2ndLineofTreatmentOthersNotSuppressed / ($totalAdult2ndLineofTreatmentOthersNotSuppressed + $totalAdult2ndLineofTreatmentOthersSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult2ndLineofTreatmentOthersNotSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalAdult2ndLineofTreatmentOthersNotSuppressed > 0) ? round((($totalAdult2ndLineofTreatmentOthersNotSuppressed / ($totalAdult2ndLineofTreatmentOthersNotSuppressed + $totalAdult2ndLineofTreatmentOthersSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">S</td>
@@ -997,12 +997,12 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['adult2ndLineofTreatmentResult'] as $adult2ndLineofTreatmentSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult2ndLineofTreatmentSuppressed['totalSuppressed'])) ? $adult2ndLineofTreatmentSuppressed['totalSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($adult2ndLineofTreatmentSuppressed['totalSuppressed']) && $adult2ndLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($adult2ndLineofTreatmentSuppressed['totalSuppressed'] / ($adult2ndLineofTreatmentSuppressed['totalSuppressed'] + $adult2ndLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult2ndLineofTreatmentSuppressed['totalSuppressed'])) ? $adult2ndLineofTreatmentSuppressed['totalSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($adult2ndLineofTreatmentSuppressed['totalSuppressed']) && $adult2ndLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($adult2ndLineofTreatmentSuppressed['totalSuppressed'] / ($adult2ndLineofTreatmentSuppressed['totalSuppressed'] + $adult2ndLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult2ndLineofTreatmentOthersSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalAdult2ndLineofTreatmentOthersSuppressed > 0) ? round((($totalAdult2ndLineofTreatmentOthersSuppressed / ($totalAdult2ndLineofTreatmentOthersSuppressed + $totalAdult2ndLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult2ndLineofTreatmentOthersSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalAdult2ndLineofTreatmentOthersSuppressed > 0) ? round((($totalAdult2ndLineofTreatmentOthersSuppressed / ($totalAdult2ndLineofTreatmentOthersSuppressed + $totalAdult2ndLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <th style="text-align:center;font-size:11px;"><?php echo $this->translate('Total'); ?></th>
@@ -1012,11 +1012,11 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                                 $adult2ndLineNotSuppressed = (isset($adult2ndLineofTreatmentGrandTotal['totalNotSuppressed'])) ? $adult2ndLineofTreatmentGrandTotal['totalNotSuppressed'] : 0;
                                                 $adult2ndLineSuppressed = (isset($adult2ndLineofTreatmentGrandTotal['totalSuppressed'])) ? $adult2ndLineofTreatmentGrandTotal['totalSuppressed'] : 0;
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo $adult2ndLineNotSuppressed + $adult2ndLineSuppressed; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($adult2ndLineNotSuppressed + $adult2ndLineSuppressed); ?></td>
                                                 <td style="text-align:center;font-size:11px;"></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalAdult2ndLineofTreatmentOthersNotSuppressed + $totalAdult2ndLineofTreatmentOthersSuppressed; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalAdult2ndLineofTreatmentOthersNotSuppressed + $totalAdult2ndLineofTreatmentOthersSuppressed); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
                                     </tr>
                                 </tbody>
@@ -1025,10 +1025,10 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                             <table class="table">
                                 <thead>
                                     <tr>
-                                        <td colspan="<?php echo ($paeds2ndLineofTreatmentTotal > 0) ? (2 * $paeds2ndLineofTreatmentTotal) + 5 : 3; ?>"></td>
+                                        <td colspan="<?php echo $this->escapeHtml(($paeds2ndLineofTreatmentTotal > 0) ? (2 * $paeds2ndLineofTreatmentTotal) + 5 : 3); ?>"></td>
                                     </tr>
                                     <tr>
-                                        <th colspan="<?php echo ($paeds2ndLineofTreatmentTotal > 0) ? (2 * $paeds2ndLineofTreatmentTotal) + 3 : 3; ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('2nd Line (PAEDS)'); ?></th>
+                                        <th colspan="<?php echo $this->escapeHtml(($paeds2ndLineofTreatmentTotal > 0) ? (2 * $paeds2ndLineofTreatmentTotal) + 3 : 3); ?>" style="text-align:center;font-size:11px;"><?php echo $this->translate('2nd Line (PAEDS)'); ?></th>
                                         <th colspan="2" style="text-align:center;font-size:11px;"><?php echo $this->translate('Others'); ?></th>
                                     </tr>
                                     <tr>
@@ -1037,7 +1037,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult'] as $paeds2ndLineofTreatment) {
                                         ?>
-                                                <th colspan="2" style="font-size:11px;"><?php echo $paeds2ndLineofTreatment['current_regimen']; ?></th>
+                                                <th colspan="2" style="font-size:11px;"><?php echo $this->escapeHtml($paeds2ndLineofTreatment['current_regimen']); ?></th>
                                         <?php }
                                         } ?>
                                         <th colspan="2" style="text-align:center;font-size:11px;"><?php echo $this->translate('Others'); ?></th>
@@ -1066,8 +1066,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult'] as $paeds2ndLineofTreatmentNotSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed']) && $paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] + $paeds2ndLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'])) ? $paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed']) && $paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] > 0) ? round(((($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] / ($paeds2ndLineofTreatmentNotSuppressed['totalNotSuppressed'] + $paeds2ndLineofTreatmentNotSuppressed['totalSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
                                         <?php
@@ -1080,8 +1080,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                             }
                                         }
                                         ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds2ndLineofTreatmentOthersNotSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalPaeds2ndLineofTreatmentOthersNotSuppressed > 0) ? round((($totalPaeds2ndLineofTreatmentOthersNotSuppressed / ($totalPaeds2ndLineofTreatmentOthersNotSuppressed + $totalPaeds2ndLineofTreatmentOthersSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds2ndLineofTreatmentOthersNotSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalPaeds2ndLineofTreatmentOthersNotSuppressed > 0) ? round((($totalPaeds2ndLineofTreatmentOthersNotSuppressed / ($totalPaeds2ndLineofTreatmentOthersNotSuppressed + $totalPaeds2ndLineofTreatmentOthersSuppressed)) * 100), 2) : ''); ?></td>
                                         <?php
                                         $totalOtherLineofTreatmentNotSuppressed = 0;
                                         $totalOtherLineofTreatmentSuppressed = 0;
@@ -1092,8 +1092,8 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                             }
                                         }
                                         ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalOtherLineofTreatmentNotSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalOtherLineofTreatmentNotSuppressed > 0) ? round((($totalOtherLineofTreatmentNotSuppressed / ($totalOtherLineofTreatmentNotSuppressed + $totalOtherLineofTreatmentSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalOtherLineofTreatmentNotSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalOtherLineofTreatmentNotSuppressed > 0) ? round((($totalOtherLineofTreatmentNotSuppressed / ($totalOtherLineofTreatmentNotSuppressed + $totalOtherLineofTreatmentSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:center;font-size:11px;">S</td>
@@ -1101,14 +1101,14 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         if (isset($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) && count($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult']) > 0) {
                                             foreach ($allCollapsibleLineofTreatmentResult['paeds2ndLineofTreatmentResult'] as $paeds2ndLineofTreatmentSuppressed) {
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds2ndLineofTreatmentSuppressed['totalSuppressed'])) ? $paeds2ndLineofTreatmentSuppressed['totalSuppressed'] : 0; ?></td>
-                                                <td style="text-align:center;font-size:11px;"><?php echo (isset($paeds2ndLineofTreatmentSuppressed['totalSuppressed']) && $paeds2ndLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($paeds2ndLineofTreatmentSuppressed['totalSuppressed'] / ($paeds2ndLineofTreatmentSuppressed['totalSuppressed'] + $paeds2ndLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds2ndLineofTreatmentSuppressed['totalSuppressed'])) ? $paeds2ndLineofTreatmentSuppressed['totalSuppressed'] : 0); ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml((isset($paeds2ndLineofTreatmentSuppressed['totalSuppressed']) && $paeds2ndLineofTreatmentSuppressed['totalSuppressed'] > 0) ? round(((($paeds2ndLineofTreatmentSuppressed['totalSuppressed'] / ($paeds2ndLineofTreatmentSuppressed['totalSuppressed'] + $paeds2ndLineofTreatmentSuppressed['totalNotSuppressed'])) * 100)), 2) : ''); ?></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds2ndLineofTreatmentOthersSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalPaeds2ndLineofTreatmentOthersSuppressed > 0) ? round((($totalPaeds2ndLineofTreatmentOthersSuppressed / ($totalPaeds2ndLineofTreatmentOthersSuppressed + $totalPaeds2ndLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalOtherLineofTreatmentSuppressed; ?></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo ($totalOtherLineofTreatmentSuppressed > 0) ? round((($totalOtherLineofTreatmentSuppressed / ($totalOtherLineofTreatmentSuppressed + $totalOtherLineofTreatmentNotSuppressed)) * 100), 2) : ''; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds2ndLineofTreatmentOthersSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalPaeds2ndLineofTreatmentOthersSuppressed > 0) ? round((($totalPaeds2ndLineofTreatmentOthersSuppressed / ($totalPaeds2ndLineofTreatmentOthersSuppressed + $totalPaeds2ndLineofTreatmentOthersNotSuppressed)) * 100), 2) : ''); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalOtherLineofTreatmentSuppressed); ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml(($totalOtherLineofTreatmentSuppressed > 0) ? round((($totalOtherLineofTreatmentSuppressed / ($totalOtherLineofTreatmentSuppressed + $totalOtherLineofTreatmentNotSuppressed)) * 100), 2) : ''); ?></td>
                                     </tr>
                                     <tr>
                                         <th style="text-align:center;font-size:11px;"><?php echo $this->translate('Total'); ?></th>
@@ -1118,13 +1118,13 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                                 $paeds2ndLineNotSuppressed = (isset($paeds2ndLineofTreatmentTotal['totalNotSuppressed'])) ? $paeds2ndLineofTreatmentTotal['totalNotSuppressed'] : 0;
                                                 $paeds2ndLineSuppressed = (isset($paeds2ndLineofTreatmentTotal['totalSuppressed'])) ? $paeds2ndLineofTreatmentTotal['totalSuppressed'] : 0;
                                         ?>
-                                                <td style="text-align:center;font-size:11px;"><?php echo $paeds2ndLineNotSuppressed + $paeds2ndLineSuppressed; ?></td>
+                                                <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($paeds2ndLineNotSuppressed + $paeds2ndLineSuppressed); ?></td>
                                                 <td style="text-align:center;font-size:11px;"></td>
                                         <?php }
                                         } ?>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalPaeds2ndLineofTreatmentOthersNotSuppressed + $totalPaeds2ndLineofTreatmentOthersSuppressed; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalPaeds2ndLineofTreatmentOthersNotSuppressed + $totalPaeds2ndLineofTreatmentOthersSuppressed); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
-                                        <td style="text-align:center;font-size:11px;"><?php echo $totalOtherLineofTreatmentNotSuppressed + $totalOtherLineofTreatmentSuppressed; ?></td>
+                                        <td style="text-align:center;font-size:11px;"><?php echo $this->escapeHtml($totalOtherLineofTreatmentNotSuppressed + $totalOtherLineofTreatmentSuppressed); ?></td>
                                         <td style="text-align:center;font-size:11px;"></td>
                                     </tr>
                                 </tbody>
@@ -1157,7 +1157,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
                                         <?php
                                         foreach ($clinicName as $clinic) {
                                         ?>
-                                            <option value="<?php echo $clinic['facility_id']; ?>"><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                                            <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                                         <?php
                                         }
                                         ?>

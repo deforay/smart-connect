@@ -37,7 +37,7 @@
                                     <div class="form-group">
                                         <label for="facilityName" class="col-lg-4 control-label"><?php echo $this->translate('Facility Name'); ?> <span class="font-red-mint">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?php echo $this->translate('Facility Name'); ?>" title="<?php echo $this->translate('Please enter facility name'); ?>" value="<?php echo $facility->facility_name; ?>" onblur="checkNameValidation('facility_details','facility_name',this,'<?php echo "facility_id##" . $facility->facility_id; ?>','<?php echo $this->translate('The facility name that you entered already exists.Enter another name'); ?>',null)" />
+                                            <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?php echo $this->translate('Facility Name'); ?>" title="<?php echo $this->translate('Please enter facility name'); ?>" value="<?php echo $this->escapeHtml($facility->facility_name); ?>" onblur="checkNameValidation('facility_details','facility_name',this,'<?php echo $this->escapeHtml("facility_id##" . $facility->facility_id); ?>','<?php echo $this->translate('The facility name that you entered already exists.Enter another name'); ?>',null)" />
                                         </div>
                                     </div>
                                 </div>
@@ -45,7 +45,7 @@
                                     <div class="form-group">
                                         <label for="facilityCode" class="col-lg-4 control-label"><?php echo $this->translate('Facility Code'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?php echo $this->translate('Facility Code'); ?>" title="<?php echo $this->translate('Please enter facility code'); ?>" value="<?php echo $facility->facility_code; ?>" onblur="checkNameValidation('facility_details','facility_code',this,'<?php echo "facility_id##" . $facility->facility_id; ?>','<?php echo $this->translate('The code that you entered already exists.Try another code'); ?>',null)" />
+                                            <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?php echo $this->translate('Facility Code'); ?>" title="<?php echo $this->translate('Please enter facility code'); ?>" value="<?php echo $this->escapeHtml($facility->facility_code); ?>" onblur="checkNameValidation('facility_details','facility_code',this,'<?php echo $this->escapeHtml("facility_id##" . $facility->facility_id); ?>','<?php echo $this->translate('The code that you entered already exists.Try another code'); ?>',null)" />
                                         </div>
                                     </div>
                                 </div>
@@ -56,7 +56,7 @@
                                     <div class="form-group">
                                         <label for="otherId" class="col-lg-4 control-label"><?php echo $this->translate('Other ID'); ?> </label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?php echo $this->translate('Other ID'); ?>" value="<?php echo $facility->other_id; ?>" />
+                                            <input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?php echo $this->translate('Other ID'); ?>" value="<?php echo $this->escapeHtml($facility->other_id); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -69,7 +69,7 @@
                                                 <?php
                                                 foreach ($facilityType as $fType) {
                                                 ?>
-                                                    <option value="<?php echo $fType['facility_type_id']; ?>" <?php echo ($facility->facility_type == $fType['facility_type_id']) ? "selected='selected'" : ''; ?>><?php echo ucwords($fType['facility_type_name']); ?></option>
+                                                    <option value="<?php echo $this->escapeHtml($fType['facility_type_id']); ?>" <?php echo ($facility->facility_type == $fType['facility_type_id']) ? "selected='selected'" : ''; ?>><?php echo $this->escapeHtml(ucwords($fType['facility_type_name'])); ?></option>
                                                 <?php
                                                 }
                                                 ?>
@@ -84,7 +84,7 @@
                                     <div class="form-group">
                                         <label for="email" class="col-lg-4 control-label"><?php echo $this->translate('Email(s)'); ?> </label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control " id="email" name="email" placeholder="eg-f1@gmail.com,f2@gmail.com" value="<?php echo $facility->facility_emails; ?>" />
+                                            <input type="text" class="form-control " id="email" name="email" placeholder="eg-f1@gmail.com,f2@gmail.com" value="<?php echo $this->escapeHtml($facility->facility_emails); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -92,7 +92,7 @@
                                     <div class="form-group">
                                         <label for="reportEmail" class="col-lg-4 control-label"><?php echo $this->translate('Report Email(s)'); ?> </label>
                                         <div class="col-lg-7">
-                                            <textarea class="form-control" id="reportEmail" name="reportEmail" placeholder="eg-user1@gmail.com,user2@gmail.com" rows="3"><?php echo $facility->report_email; ?></textarea>
+                                            <textarea class="form-control" id="reportEmail" name="reportEmail" placeholder="eg-user1@gmail.com,user2@gmail.com" rows="3"><?php echo $this->escapeHtml($facility->report_email); ?></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -102,7 +102,7 @@
                                     <div class="form-group">
                                         <label for="contactPerson" class="col-lg-4 control-label"><?php echo $this->translate('Contact Person'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="contactPerson" name="contactPerson" placeholder="<?php echo $this->translate('Contact Person'); ?>" value="<?php echo $facility->contact_person; ?>" />
+                                            <input type="text" class="form-control" id="contactPerson" name="contactPerson" placeholder="<?php echo $this->translate('Contact Person'); ?>" value="<?php echo $this->escapeHtml($facility->contact_person); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -110,7 +110,7 @@
                                     <div class="form-group">
                                         <label for="phoneNo" class="col-lg-4 control-label"><?php echo $this->translate('Phone Number'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control checkNum" id="phoneNo" name="phoneNo" placeholder="<?php echo $this->translate('Phone Number'); ?>" value="<?php echo $facility->facility_mobile_numbers; ?>" />
+                                            <input type="text" class="form-control checkNum" id="phoneNo" name="phoneNo" placeholder="<?php echo $this->translate('Phone Number'); ?>" value="<?php echo $this->escapeHtml($facility->facility_mobile_numbers); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -125,7 +125,7 @@
                                                 <?php
                                                 foreach ($facilityLocation as $location) {
                                                 ?>
-                                                    <option value="<?php echo $location['geo_id']; ?>" <?php echo ($facility->facility_state == $location['geo_id']) ? "selected='selected'" : ''; ?>><?php echo ucwords($location['geo_name']); ?></option>
+                                                    <option value="<?php echo $this->escapeHtml($location['geo_id']); ?>" <?php echo ($facility->facility_state == $location['geo_id']) ? "selected='selected'" : ''; ?>><?php echo $this->escapeHtml(ucwords($location['geo_name'])); ?></option>
                                                 <?php
                                                 }
                                                 ?>
@@ -153,7 +153,7 @@
                                     <div class="form-group">
                                         <label for="hubName" class="col-lg-4 control-label"><?php echo $this->translate('Linked Hub Name (If Applicable)'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?php echo $this->translate('Hub Name'); ?>" title="<?php echo $this->translate('Please enter hub name'); ?>" value="<?php echo $facility->facility_hub_name; ?>" />
+                                            <input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?php echo $this->translate('Hub Name'); ?>" title="<?php echo $this->translate('Please enter hub name'); ?>" value="<?php echo $this->escapeHtml($facility->facility_hub_name); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -161,7 +161,7 @@
                                     <div class="form-group">
                                         <label for="address" class="col-lg-4 control-label"><?php echo $this->translate('Address'); ?></label>
                                         <div class="col-lg-7">
-                                            <textarea class="form-control" name="address" id="address" placeholder="<?php echo $this->translate('Address'); ?>"> <?php echo $facility->address; ?></textarea>
+                                            <textarea class="form-control" name="address" id="address" placeholder="<?php echo $this->translate('Address'); ?>"> <?php echo $this->escapeHtml($facility->address); ?></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@
                                     <div class="form-group">
                                         <label for="country" class="col-lg-4 control-label"><?php echo $this->translate('Country'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="country" name="country" placeholder="<?php echo $this->translate('Country'); ?>" value="<?php echo $facility->country; ?>" />
+                                            <input type="text" class="form-control" id="country" name="country" placeholder="<?php echo $this->translate('Country'); ?>" value="<?php echo $this->escapeHtml($facility->country); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -179,7 +179,7 @@
                                     <div class="form-group">
                                         <label for="latitude" class="col-lg-4 control-label"><?php echo $this->translate('Latitude'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control checkNum" id="latitude" name="latitude" placeholder="<?php echo $this->translate('Latitude'); ?>" title="<?php echo $this->translate('Please enter latitude'); ?>" value="<?php echo $facility->latitude; ?>" />
+                                            <input type="text" class="form-control checkNum" id="latitude" name="latitude" placeholder="<?php echo $this->translate('Latitude'); ?>" title="<?php echo $this->translate('Please enter latitude'); ?>" value="<?php echo $this->escapeHtml($facility->latitude); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -189,7 +189,7 @@
                                     <div class="form-group">
                                         <label for="longitude" class="col-lg-4 control-label"><?php echo $this->translate('Longitude'); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control checkNum" id="longitude" name="longitude" placeholder="<?php echo $this->translate('Longitude'); ?>" title="<?php echo $this->translate('Please enter longitude'); ?>" value="<?php echo $facility->longitude; ?>" />
+                                            <input type="text" class="form-control checkNum" id="longitude" name="longitude" placeholder="<?php echo $this->translate('Longitude'); ?>" title="<?php echo $this->translate('Please enter longitude'); ?>" value="<?php echo $this->escapeHtml($facility->longitude); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -216,7 +216,7 @@
                                                     <?php
                                                     if (trim($facility->facility_logo) != '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility" . DIRECTORY_SEPARATOR . trim($facility->facility_id) . DIRECTORY_SEPARATOR . trim($facility->facility_logo))) {
                                                     ?>
-                                                        <img src="/uploads/facility/<?php echo $facility->facility_id; ?>/<?php echo $facility->facility_logo; ?>" />
+                                                        <img src="/uploads/facility/<?php echo $this->escapeHtml($facility->facility_id); ?>/<?php echo $this->escapeHtml($facility->facility_logo); ?>" />
                                                     <?php
                                                     } else { ?>
                                                         <img src="http://www.placehold.it/200x150/EFEFEF/AAAAAA&text=No Image" />
@@ -237,7 +237,7 @@
                                                 </div>
                                                 <?php
                                                 if (trim($facility->facility_logo) != '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility" . DIRECTORY_SEPARATOR . trim($facility->facility_id) . DIRECTORY_SEPARATOR . trim($facility->facility_logo))) { ?>
-                                                    <input type="hidden" name="existLogo" id="existLogo" value="<?php echo $facility->facility_logo; ?>" />
+                                                    <input type="hidden" name="existLogo" id="existLogo" value="<?php echo $this->escapeHtml($facility->facility_logo); ?>" />
                                                 <?php
                                                 }
                                                 ?>

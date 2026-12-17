@@ -16,7 +16,7 @@ if (isset($result['clinic']) && !empty($result['clinic'])) {
     }
 }
 if ($available > 0) { ?>
-    <div id="gmap-polyline" class="mapChart" style="height:<?php echo $height; ?> !important;"></div>
+    <div id="gmap-polyline" class="mapChart" style="height:<?php echo $this->escapeHtml($height); ?> !important;"></div>
     <script>
         $(document).ready(function() {
             var map;

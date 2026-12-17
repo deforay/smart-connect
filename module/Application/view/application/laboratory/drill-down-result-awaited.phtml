@@ -38,7 +38,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         if (isset($facilityInfo['provinces']) && !empty($facilityInfo['provinces'])) {
                             foreach ($facilityInfo['provinces'] as $province) {
                         ?>
-                                <option value="<?php echo $province['geo_id']; ?>"><?php echo ucwords($province['geo_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($province['geo_id']); ?>"><?php echo $this->escapeHtml(ucwords($province['geo_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -50,7 +50,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         if (isset($facilityInfo['provinceDistricts']) && !empty($facilityInfo['provinceDistricts'])) {
                             foreach ($facilityInfo['provinceDistricts'] as $provinceDistrict) {
                         ?>
-                                <option value="<?php echo $provinceDistrict['geo_id']; ?>"><?php echo ucwords($provinceDistrict['geo_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($provinceDistrict['geo_id']); ?>"><?php echo $this->escapeHtml(ucwords($provinceDistrict['geo_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -64,7 +64,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         if (isset($facilityInfo['labs']) && !empty($facilityInfo['labs'])) {
                             foreach ($facilityInfo['labs'] as $labs) {
                         ?>
-                                <option value="<?php echo $labs['facility_id']; ?>" <?php echo (in_array($labs['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($labs['facility_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($labs['facility_id']); ?>" <?php echo (in_array($labs['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($labs['facility_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -90,7 +90,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         if (isset($facilityInfo['clinics']) && !empty($facilityInfo['clinics'])) {
                             foreach ($facilityInfo['clinics'] as $clinics) {
                         ?>
-                                <option value="<?php echo $clinics['facility_id']; ?>"><?php echo ucwords($clinics['facility_name']); ?></option>
+                                <option value="<?php echo $this->escapeHtml($clinics['facility_id']); ?>"><?php echo $this->escapeHtml(ucwords($clinics['facility_name'])); ?></option>
                         <?php }
                         } ?>
                     </select>
@@ -102,7 +102,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         <?php
                         foreach ($currentRegimen as $regimen) {
                         ?>
-                            <option value="<?php echo base64_encode($regimen['art_code']); ?>"><?php echo $regimen['art_code']; ?></option>
+                            <option value="<?php echo base64_encode($regimen['art_code']); ?>"><?php echo $this->escapeHtml($regimen['art_code']); ?></option>
                         <?php
                         }
                         ?>
@@ -130,7 +130,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
                         <?php
                         foreach ($sampleType as $samples) {
                         ?>
-                            <option value="<?php echo base64_encode($samples['sample_id']); ?>"><?php echo $samples['sample_name']; ?></option>
+                            <option value="<?php echo base64_encode($samples['sample_id']); ?>"><?php echo $this->escapeHtml($samples['sample_name']); ?></option>
                         <?php
                         }
                         ?>

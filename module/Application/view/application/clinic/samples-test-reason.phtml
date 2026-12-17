@@ -44,7 +44,7 @@ if (isset($params['age']) && trim($params['age']) != '') {
                     <?php
                     foreach ($clinics as $clinic) {
                     ?>
-                        <option value="<?php echo $clinic['facility_id']; ?>" <?php echo (in_array($clinic['facility_id'], $selectedClinics)) ? 'selected="selected"' : ''; ?>><?php echo $clinic['facility_code'] . " - " . $clinic['facility_name']; ?></option>
+                        <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>" <?php echo (in_array($clinic['facility_id'], $selectedClinics)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml($clinic['facility_code'] . " - " . $clinic['facility_name']); ?></option>
                     <?php
                     }
                     ?>
@@ -68,7 +68,7 @@ if (isset($params['age']) && trim($params['age']) != '') {
                     <?php
                     foreach ($testReasons as $test) {
                     ?>
-                        <option value="<?php echo $test['test_reason_id']; ?>" <?php echo (isset($params['testReasonCode']) && trim($params['testReasonCode']) == $test['test_reason_code']) ? 'selected="selected"' : ''; ?>><?php echo $test['test_reason_name']; ?></option>
+                        <option value="<?php echo $this->escapeHtml($test['test_reason_id']); ?>" <?php echo (isset($params['testReasonCode']) && trim($params['testReasonCode']) == $test['test_reason_code']) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml($test['test_reason_name']); ?></option>
                     <?php
                     }
                     ?>
@@ -78,7 +78,7 @@ if (isset($params['age']) && trim($params['age']) != '') {
                 <label class="control-label"><?php echo $this->translate('Sample Type'); ?></label>
                 <select class="form-control" name="sampleTypeId" id="sampleTypeId" title="<?php echo $this->translate('Please choose sample type'); ?>">
                     <option value=""><?php echo $this->translate('All'); ?></option>
-                    <?php echo $sType; ?>
+                    <?php echo $this->escapeHtml($sType); ?>
                 </select>
             </div>
             <div class="form-group col-lg-4">

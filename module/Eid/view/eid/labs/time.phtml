@@ -180,7 +180,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
           if (isset($provinces) && !empty($provinces)) {
             foreach ($provinces as $province) {
           ?>
-              <option value="<?php echo $province['geo_id']; ?>" <?php echo (in_array($province['geo_id'], $selectedProvinces)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($province['geo_name']); ?></option>
+              <option value="<?php echo $this->escapeHtml($province['geo_id']); ?>" <?php echo (in_array($province['geo_id'], $selectedProvinces)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($province['geo_name'])); ?></option>
           <?php }
           } ?>
         </select>
@@ -192,7 +192,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
           if (isset($districts) && !empty($districts)) {
             foreach ($districts as $district) {
           ?>
-              <option value="<?php echo $district['geo_id']; ?>" <?php echo (in_array($district['geo_id'], $selectedDistricts)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($district['geo_name']); ?></option>
+              <option value="<?php echo $this->escapeHtml($district['geo_id']); ?>" <?php echo (in_array($district['geo_id'], $selectedDistricts)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($district['geo_name'])); ?></option>
           <?php }
           } ?>
         </select>
@@ -215,7 +215,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
           if (isset($clinics) && !empty($clinics)) {
             foreach ($clinics as $clinic) {
           ?>
-              <option value="<?php echo $clinic['facility_id']; ?>"><?php echo ucwords($clinic['facility_name']); ?></option>
+              <option value="<?php echo $this->escapeHtml($clinic['facility_id']); ?>"><?php echo $this->escapeHtml(ucwords($clinic['facility_name'])); ?></option>
           <?php
             }
           } ?>
@@ -228,7 +228,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
           if (isset($labs) && !empty($labs)) {
             foreach ($labs as $lab) {
           ?>
-              <option value="<?php echo $lab['facility_id']; ?>" <?php echo (in_array($lab['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo ucwords($lab['facility_name']); ?></option>
+              <option value="<?php echo $this->escapeHtml($lab['facility_id']); ?>" <?php echo (in_array($lab['facility_id'], $selectedLabs)) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml(ucwords($lab['facility_name'])); ?></option>
           <?php }
           } ?>
         </select>

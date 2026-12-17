@@ -45,10 +45,10 @@ $response = $common->getJsonFromZip($folder . DIRECTORY_SEPARATOR . 'responses' 
             </div>
             <div id="myTabContent" class="tab-content">
                 <div class="tab-pane fade in active" id="request" style="min-height:300px;">
-                    <pre><?= $common->prettyJson($request); ?></pre>
+                    <pre><?php echo $this->escapeHtml($common->prettyJson($request)); ?></pre>
                 </div>
                 <div class="tab-pane fade in" id="response" style="min-height:300px;">
-                    <pre><?= $common->prettyJson($response); ?></pre>
+                    <pre><?php echo $this->escapeHtml($common->prettyJson($response)); ?></pre>
                 </div>
             </div>
     </section>
