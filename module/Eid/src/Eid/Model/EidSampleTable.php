@@ -2408,9 +2408,6 @@ class EidSampleTable extends AbstractTableGateway
 
     public function getTestFailedByTestingPlatform($params)
     {
-
-        $loginContainer = new Container('credo');
-        $result = [];
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
 
@@ -2429,10 +2426,57 @@ class EidSampleTable extends AbstractTableGateway
             // failed the query.
             $queryStr = $queryStr->where(array('icm.poc_device' => 'yes'));
         }
+
+        // The same laboratories as the other panels of the dashboard: the
+        // requested ones, else a non-admin's mapped facilities, else none.
+        $labIds = $this->scopedLabIds($params, $sql);
+        if ($labIds !== null) {
+            $queryStr = $queryStr->where(['eid.lab_id' => $labIds === [] ? [0] : $labIds]);
+        }
+
+        // The period the dashboard asks for, as the monthly panels use it.
+        $fromDate = trim((string) ($params['fromDate'] ?? ''));
+        $toDate = trim((string) ($params['toDate'] ?? ''));
+        if ($fromDate !== '' && $toDate !== '') {
+            $start = strtotime(str_replace(' ', '-', $fromDate));
+            $end = strtotime(str_replace(' ', '-', $toDate));
+            if ($start !== false && $end !== false) {
+                $queryStr->where->greaterThanOrEqualTo('eid.sample_collection_date', date('Y-m-01 00:00:00', $start));
+                $queryStr->where->lessThanOrEqualTo('eid.sample_collection_date', date('Y-m-t 23:59:59', $end));
+            }
+        }
+
         $queryStr = $sql->buildSqlString($queryStr);
-        // echo $queryStr;die;
-        $sampleResult = $this->commonService->cacheQuery($queryStr, $dbAdapter);
-        return $sampleResult;
+        return $this->commonService->cacheQuery($queryStr, $dbAdapter);
+    }
+
+    /**
+     * The active laboratories a dashboard panel may count, or null for all.
+     *
+     * Requested laboratories are limited to active ones, and for a non-admin
+     * to the mapped facilities. Without a request, a non-admin gets the
+     * mapped facilities and an administrator gets every laboratory. An empty
+     * list means none is in scope, and the panel shows no data.
+     *
+     * @return list<int>|null
+     */
+    private function scopedLabIds($params, Sql $sql): ?array
+    {
+        $isAdmin = (new Container('credo'))->role == 1;
+        $requested = trim((string) ($params['facilityId'] ?? ''));
+        if ($requested === '' && ($isAdmin || empty($this->mappedFacilities))) {
+            return $isAdmin ? null : [];
+        }
+        $query = $sql->select()->from(['f' => 'facility_details'])->columns(['facility_id']);
+        if ($requested !== '') {
+            $query->where('f.facility_type = 2 AND f.status = "active"')
+                ->where(['f.facility_id' => $this->requestedLabIds($requested)]);
+        } else {
+            $query->where(['f.facility_id' => CommonService::parseIdList($this->mappedFacilities)]);
+        }
+        $rows = $sql->prepareStatementForSqlObject($query)->execute();
+
+        return array_map('intval', array_column(iterator_to_array($rows, false), 'facility_id'));
     }
 
     public function getInstrumentWiseTest($params)
