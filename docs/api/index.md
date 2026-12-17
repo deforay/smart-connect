@@ -21,7 +21,7 @@ Some responses add fields alongside the envelope.
 | Field | Type | Description | Default |
 | --- | --- | --- | --- |
 | `error_id` | string | 16 hex characters. Present on 500 responses. Matches an `[api-v2] error_id=…` line in the PHP error log. | absent |
-| `partial` | boolean | `true` when an ingestion request stored some records and rejected others. | absent |
+| `partial` | boolean | `true` when an ingestion request rejected one or more records. The other records, if any, were stored. | absent |
 
 ## Status codes
 
@@ -154,6 +154,10 @@ Stores viral load records in `dash_form_vl`. Requires a `client` token.
 Each request also updates `facility_details.facility_attributes`, inserts one row into `dash_api_receiver_stats`, inserts one row into `dash_track_api_requests`, and sets `dash_api_clients.last_seen`.
 
 Returns 422 when `vlFile` is absent, empty, failed to upload, or carries another extension. Returns 413 when the body exceeds `post_max_size`.
+
+If a record cannot be stored because of its own contents, the record is rejected and the other records are stored. A duplicate key and an invalid date are two such cases. The response is 200 with `partial: true`, so the sender moves past the rejected records. `dash_api_receiver_stats.status` is `partial`, or `failed` when no record was stored. The application log, `data/logs/app-<date>.log`, names the rejected sample codes in one line per request.
+
+If a record fails for any other reason, such as a lock wait timeout, the request returns 500. The sender then sends the same batch again.
 
 ```bash
 curl -X POST https://dashboard.example.org/api/v2/vl \
