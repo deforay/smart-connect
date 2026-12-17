@@ -614,7 +614,7 @@ if (isset($acl) && $acl->isAllowed($role, 'Application\Controller\LogsController
         //watermark text default configuration
         Highcharts.setOptions({
             watermark: {
-                text: '<?php echo (isset($config['watermark_text']) && trim($config['watermark_text']) != '') ? $this->translate($config['watermark_text']) : ''; ?>',
+                text: <?php echo \Application\View\Js::text((isset($config['watermark_text']) && trim($config['watermark_text']) != '') ? $this->translate($config['watermark_text']) : ''); ?>,
                 width: 60,
                 height: 0
             }

@@ -751,7 +751,7 @@ $endDate = date('Y-m');
             map = H.maps['custom/world'],
             chart;
         // url = 'https://cdn.jsdelivr.net/gh/highcharts/highcharts@v7.0.0/samples/data/us-capitals.json'
-        json = '<?php echo json_encode($chartDetail); ?>'
+        json = <?php echo \Application\View\Js::value(json_encode($chartDetail)); ?>
         json = JSON.parse(json)
         // Add series with state capital bubbles
         // Highcharts.getJSON(url, function (json) {

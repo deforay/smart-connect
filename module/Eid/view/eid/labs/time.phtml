@@ -270,8 +270,8 @@ if (isset($labFilter) && trim($labFilter) != '') {
       getLocationInfo('districts');
     }
     <?php if (trim($startDate) != '') { ?>
-      var start = moment('<?php echo $startDate; ?>', "YYYY-MM-DD");
-      var end = moment('<?php echo $endDate; ?>', "YYYY-MM-DD");
+      var start = moment(<?php echo \Application\View\Js::value($startDate); ?>, "YYYY-MM-DD");
+      var end = moment(<?php echo \Application\View\Js::value($endDate); ?>, "YYYY-MM-DD");
     <?php } else { ?>
       var start = moment().subtract(12, 'months');
       var end = moment();

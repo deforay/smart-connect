@@ -28,7 +28,7 @@ foreach ($result as $sample => $result) {
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $this->translate('Week of') . ' ' . $date . "',";
+                                        echo \Application\View\Js::text($this->translate('Week of') . ' ' . $date) . ",";
                                     }
                                 }
                                 ?>]
@@ -79,16 +79,16 @@ foreach ($result as $sample => $result) {
                                             echo $count . ",";
                                         }
                                         ?>],
-                                stack: '<?php echo $sample['sample_name']; ?>',
+                                stack: <?php echo \Application\View\Js::value($sample['sample_name']); ?>,
                                 <?php
                                 if ($key == "VL (< 1000 cp/ml)") {
 
                                     if (isset($less1000[$sample['sample_name']])) { ?>
 
-                                        color: '<?php echo $less1000[$sample['sample_name']]; ?>'
+                                        color: <?php echo \Application\View\Js::value($less1000[$sample['sample_name']]); ?>
 
                                     <?php } else { ?>
-                                        color: '<?php echo $more1000[$sample['sample_name']]; ?>'
+                                        color: <?php echo \Application\View\Js::value($more1000[$sample['sample_name']]); ?>
                                     <?php }
                                 } else { ?>
                                     color: '#ff1900'

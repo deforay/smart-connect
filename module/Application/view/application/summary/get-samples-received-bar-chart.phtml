@@ -34,7 +34,7 @@ $colors = array('DBS' => '#FFD55A','PLASMA' => '#869EA7', 'OTHERS' =>'black' );
                   categories: [<?php
                   if (isset($result['date']) && !empty($result['date'])) {
                     foreach($result['date'] as $date){
-                        echo "'".$date."',";
+                        echo \Application\View\Js::text($date) . ",";
                     }
                   }
                   ?>]
@@ -74,8 +74,8 @@ $colors = array('DBS' => '#FFD55A','PLASMA' => '#869EA7', 'OTHERS' =>'black' );
                     ?>
                     {
                     
-                    name:'<?php echo strtoupper($this->translate(($key))); ?>',
-                    color : '<?php echo $colors[strtoupper($key)] ?>' ,
+                    name:<?php echo \Application\View\Js::text(strtoupper($this->translate(($key)))); ?>,
+                    color : <?php echo \Application\View\Js::value($colors[strtoupper($key)]); ?> ,
                     data:[<?php
                         foreach($condition as $count){
                            echo '{y:'.$count.'},';

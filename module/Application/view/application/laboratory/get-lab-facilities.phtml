@@ -40,11 +40,11 @@ if ($available > 0) { ?>
                     foreach ($result as $labInfo) {
                         if ($labInfo['latitude'] != null && trim($labInfo['latitude']) != '' && $labInfo['longitude'] != null && trim($labInfo['longitude']) != '') {
                 ?> {
-                                lat: "<?php echo $labInfo['latitude']; ?>",
-                                lon: "<?php echo $labInfo['longitude']; ?>",
-                                title: "<?php echo ucwords($labInfo['facility_name']); ?>",
+                                lat: <?php echo \Application\View\Js::value($labInfo['latitude']); ?>,
+                                lon: <?php echo \Application\View\Js::value($labInfo['longitude']); ?>,
+                                title: <?php echo \Application\View\Js::value(ucwords($labInfo['facility_name'])); ?>,
                                 icon: "<?php echo $this->basePath('assets/img/lab0.png') ?>",
-                                label: "<h5><?php echo ucwords($labInfo['facility_name']); ?></h5><span><?php echo $this->translate('No. of Samples'); ?> : <?php echo $labInfo['labCount']; ?></span>"
+                                label: <?php echo \Application\View\Js::value('<h5>' . $this->escapeHtml(ucwords($labInfo['facility_name'])) . '</h5><span>' . $this->escapeHtml($this->translate('No. of Samples')) . ' : ' . (int) $labInfo['labCount'] . '</span>'); ?>
                             },
                 <?php }
                     }
@@ -55,11 +55,11 @@ if ($available > 0) { ?>
                     foreach ($result['clinic'] as $clinicInfo) {
                         if ($clinicInfo['latitude'] != null && trim($clinicInfo['latitude']) != '' && $clinicInfo['longitude'] != null && trim($clinicInfo['longitude']) != '') {
                 ?> {
-                                lat: "<?php echo $clinicInfo['latitude']; ?>",
-                                lon: "<?php echo $clinicInfo['longitude']; ?>",
-                                title: "<?php echo ucwords($clinicInfo['facility_name']); ?>",
+                                lat: <?php echo \Application\View\Js::value($clinicInfo['latitude']); ?>,
+                                lon: <?php echo \Application\View\Js::value($clinicInfo['longitude']); ?>,
+                                title: <?php echo \Application\View\Js::value(ucwords($clinicInfo['facility_name'])); ?>,
                                 icon: "<?php echo $this->basePath('assets/img/clinic.png') ?>",
-                                label: "<h5><?php echo ucwords($clinicInfo['facility_name']); ?></h5><span><?php echo $this->translate('No. of Samples'); ?> : <?php echo $clinicInfo['clinicCount']; ?></span>"
+                                label: <?php echo \Application\View\Js::value('<h5>' . $this->escapeHtml(ucwords($clinicInfo['facility_name'])) . '</h5><span>' . $this->escapeHtml($this->translate('No. of Samples')) . ' : ' . (int) $clinicInfo['clinicCount'] . '</span>'); ?>
                             },
                 <?php }
                     }

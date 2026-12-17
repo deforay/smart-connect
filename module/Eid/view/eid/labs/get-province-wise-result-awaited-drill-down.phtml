@@ -14,7 +14,7 @@
                 categories: [<?php
                                 if (isset($result['province']) && !empty($result['province'])) {
                                     foreach ($result['province'] as $province) {
-                                        echo "'" . $this->translate($province) . "',";
+                                        echo \Application\View\Js::text($this->translate($province)) . ",";
                                     }
                                 }
                                 ?>]

@@ -36,7 +36,7 @@ if (isset($result['Age 6-14']) && count($result['Age 6-14']) > 0) {
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $date . "',";
+                                        echo \Application\View\Js::text($date) . ",";
                                     }
                                 }
                                 ?>]
@@ -134,7 +134,7 @@ if (isset($result['Age 6-14']) && count($result['Age 6-14']) > 0) {
                                 }
                                 $translatedKey = $this->translate($key);
                         ?> {
-                            name: '<?php echo $translatedKey . "(" . htmlspecialchars($age[$i]) . ")"; ?>',
+                            name: <?php echo \Application\View\Js::text($translatedKey . "(" . $age[$i] . ")"); ?>,
                             <?php if (array_sum($condition) == 0) { ?> visible: false,
                             <?php } ?>
                             data: [<?php
@@ -142,16 +142,16 @@ if (isset($result['Age 6-14']) && count($result['Age 6-14']) > 0) {
                                         echo '{y:' . $count . ',age:"' . $age[$i] . '"},';
                                     }
                                     ?>],
-                            stack: '<?php echo $age[$i]; ?>',
+                            stack: <?php echo \Application\View\Js::value($age[$i]); ?>,
                             <?php
                                 if ($key == "VL (< 1000 cp/ml)") {
 
                                     if (isset($lt1000[$age[$i]])) { ?>
 
-                                    color: '<?php echo $lt1000[$age[$i]]; ?>'
+                                    color: <?php echo \Application\View\Js::value($lt1000[$age[$i]]); ?>
 
                                 <?php } else { ?>
-                                    color: '<?php echo $gt1000[$age[$i]]; ?>'
+                                    color: <?php echo \Application\View\Js::value($gt1000[$age[$i]]); ?>
                                 <?php }
                                 } else { ?>
                                 color: '#ff1900'

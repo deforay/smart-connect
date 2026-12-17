@@ -254,7 +254,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
         var isPregnant = $("#isPregnant").val();
         var isBreastfeeding = $("#isBreastfeeding").val();
         $.post("<?php echo $this->url('laboratory', array('action' => 'get-province-wise-result-awaited-drill-down')); ?>", {
-                frmSource: '<?php echo $frmSource; ?>',
+                frmSource: <?php echo \Application\View\Js::value($frmSource); ?>,
                 daterange: daterange,
                 provinces: provinces,
                 districts: districts,
@@ -289,7 +289,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
         var isPregnant = $("#isPregnant").val();
         var isBreastfeeding = $("#isBreastfeeding").val();
         $.post("<?php echo $this->url('laboratory', array('action' => 'get-lab-wise-result-awaited-drill-down')); ?>", {
-                frmSource: '<?php echo $frmSource; ?>',
+                frmSource: <?php echo \Application\View\Js::value($frmSource); ?>,
                 daterange: daterange,
                 provinces: provinces,
                 districts: districts,
@@ -327,7 +327,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
         var isPregnant = $("#isPregnant").val();
         var isBreastfeeding = $("#isBreastfeeding").val();
         $.post("<?php echo $this->url('laboratory', array('action' => 'get-district-wise-result-awaited-drill-down')); ?>", {
-                frmSource: '<?php echo $frmSource; ?>',
+                frmSource: <?php echo \Application\View\Js::value($frmSource); ?>,
                 daterange: daterange,
                 provinces: provinces,
                 districts: districts,
@@ -367,7 +367,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
         var isPregnant = $("#isPregnant").val();
         var isBreastfeeding = $("#isBreastfeeding").val();
         $.post("<?php echo $this->url('laboratory', array('action' => 'get-clinic-wise-result-awaited-drill-down')); ?>", {
-                frmSource: '<?php echo $frmSource; ?>',
+                frmSource: <?php echo \Application\View\Js::value($frmSource); ?>,
                 daterange: daterange,
                 provinces: provinces,
                 districts: districts,
@@ -422,7 +422,7 @@ if (isset($labFilter) && trim($labFilter) != '') {
             "fnServerData": function(sSource, aoData, fnCallback) {
                 aoData.push({
                     "name": "frmSource",
-                    "value": "<?php echo $frmSource; ?>"
+                    "value": <?php echo \Application\View\Js::value($frmSource); ?>
                 });
                 aoData.push({
                     "name": "daterange",

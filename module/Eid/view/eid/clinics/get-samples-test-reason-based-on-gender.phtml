@@ -46,7 +46,7 @@
                 foreach($result['total'] as $key=>$reason){
                     ?>
                     {
-                        name:'<?php echo ucwords($key); ?>',
+                        name:<?php echo \Application\View\Js::text(ucwords($key)); ?>,
                         <?php if($reason[0] == 0){ ?> visible:false,<?php } ?>
                         y:<?php echo $reason[0]; ?>,
                         number:<?php echo $reason[0]; ?>

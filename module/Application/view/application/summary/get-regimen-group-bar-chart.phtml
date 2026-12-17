@@ -33,7 +33,7 @@
                 categories: [<?php
                                 if (isset($result['current_regimen']) && !empty($result['current_regimen'])) {
                                     foreach ($result['current_regimen'] as $currentRegimen) {
-                                        echo "'" . $currentRegimen . "',";
+                                        echo \Application\View\Js::text($currentRegimen) . ",";
                                     }
                                 }
                                 ?>],

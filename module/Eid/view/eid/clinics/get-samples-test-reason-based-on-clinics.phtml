@@ -24,7 +24,7 @@
                 categories: [<?php
                                 if (isset($result['clinic']) && !empty($result['clinic'])) {
                                     foreach ($result['clinic'] as $clinic) {
-                                        echo "'" . $clinic . "',";
+                                        echo \Application\View\Js::text($clinic) . ",";
                                     }
                                 }
                                 ?>]

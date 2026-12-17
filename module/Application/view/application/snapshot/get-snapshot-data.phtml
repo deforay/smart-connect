@@ -143,7 +143,7 @@ $testTypeValue = "for " . implode(",", $testType);
                 districtName: $('#districtName').val(),
                 clinicId: $('#clinicId').val(),
                 labId: $('#labId').val(),
-                flag: '<?php echo isset($params['flag']) ? $params['flag'] : ''; ?>'
+                flag: <?php echo \Application\View\Js::value(isset($params['flag']) ? $params['flag'] : ''); ?>
             };
         }
 

@@ -18,7 +18,7 @@
             categories: [<?php
                             if (isset($result['date']) && !empty($result['date'])) {
                                 foreach ($result['date'] as $date) {
-                                    echo "'" . $this->translate('Week of') . ' ' . $date . "',";
+                                    echo \Application\View\Js::text($this->translate('Week of') . ' ' . $date) . ",";
                                 }
                             }
                             ?>]

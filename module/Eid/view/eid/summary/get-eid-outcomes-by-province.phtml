@@ -8,7 +8,7 @@ $postive = [];
 $negative = [];
 $posRate = [];
 foreach ($result as $row) {
-    $countries[] = '"' . $row['geo_name'] . '"';
+    $countries[] = \Application\View\Js::text($row['geo_name']);
     $postive[] = $row['total_positive_samples'];
     $negative[] = $row['total_negative_samples'];
     $posRate[] = ($row['total_samples'] > 0) ? number_format((($row['total_positive_samples'] / $row['total_samples']) * 100), 2) : 0;

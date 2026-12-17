@@ -73,7 +73,7 @@ $(function () {
                         <?php } ?>
                      ],
                      stack:'<?php echo($type[$t] == 'Total')?'total':'others'; ?>',
-                     color: '<?php echo $typeColor; ?>'
+                     color: <?php echo \Application\View\Js::value($typeColor); ?>
               },
          <?php } } ?>
         ]

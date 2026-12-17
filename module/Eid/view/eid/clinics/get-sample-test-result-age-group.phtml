@@ -24,7 +24,7 @@ if (isset($result[$params['age']['ageName']]) && !empty($result[$params['age']['
             exporting: {
                 chartOptions: {
                     subtitle: {
-                        text: '<?php echo $this->translate('Samples Tested based on "' . $params['age']['ageName'] . '"'); ?>',
+                        text: <?php echo \Application\View\Js::text($this->translate(sprintf('Samples Tested based on "%s"', $params['age']['ageName'] ?? ''))); ?>,
                     }
                 }
             },
@@ -35,7 +35,7 @@ if (isset($result[$params['age']['ageName']]) && !empty($result[$params['age']['
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $this->translate('Week of') . ' ' . $date . "',";
+                                        echo \Application\View\Js::text($this->translate('Week of') . ' ' . $date) . ",";
                                     }
                                 }
                                 ?>]
@@ -127,7 +127,7 @@ if (isset($result[$params['age']['ageName']]) && !empty($result[$params['age']['
                             foreach ($result[$age[$i]] as $key => $condition) {
                                 $translatedKey = $this->translate($key);
                         ?> {
-                            name: '<?php echo $translatedKey . "(" . htmlspecialchars($age[$i]) . ")"; ?>',
+                            name: <?php echo \Application\View\Js::text($translatedKey . "(" . $age[$i] . ")"); ?>,
                             <?php if (array_sum($condition) == 0) { ?> visible: false,
                             <?php } ?>
                             data: [<?php
@@ -137,8 +137,8 @@ if (isset($result[$params['age']['ageName']]) && !empty($result[$params['age']['
                                         }
                                     }
                                     ?>],
-                            stack: '<?php echo $age[$i]; ?>',
-                            color: '<?php echo $condition['color']; ?>'
+                            stack: <?php echo \Application\View\Js::value($age[$i]); ?>,
+                            color: <?php echo \Application\View\Js::value($condition['color']); ?>
                         },
                     <?php
                             }
