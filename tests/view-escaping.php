@@ -86,7 +86,10 @@ foreach ($files as $file) {
     if (preg_match_all('#<\?(?:php\s+echo|=)\s*((?:[^?]|\?(?!>))+?)\s*;?\s*\?>#s', $mask, $m, PREG_OFFSET_CAPTURE)) {
         foreach ($m[1] as [$expr, $offset]) {
             $expr = trim($expr);
-            if (str_contains($expr, ';') || preg_match($htmlSafe, $expr) || preg_match($markup, $expr) || preg_match($literalTernary, $expr)) {
+            // translate() returns its argument unchanged when no translation
+            // exists, so only a translated literal is safe as it is.
+            $translatesData = preg_match('#^\$this->translate\(#', $expr) && !preg_match('#^\$this->translate\((?:\'[^\']*\'|"[^"$]*")\)$#', $expr);
+            if (!$translatesData && (str_contains($expr, ';') || preg_match($htmlSafe, $expr) || preg_match($markup, $expr) || preg_match($literalTernary, $expr))) {
                 continue;
             }
             $check(false, "$short:{$lineOf($offset)} echoes $expr into the page without escaping");
@@ -100,7 +103,8 @@ foreach ($files as $file) {
         // An echo with quotes right around it.
         if (preg_match_all('#([\'"])<\?(?:php\s+echo|=)\s+((?:[^?]|\?(?!>))+?)\s*;?\s*\?>\1#s', $js, $m, PREG_OFFSET_CAPTURE)) {
             foreach ($m[2] as [$expr, $offset]) {
-                if (!preg_match($encoded, trim($expr))) {
+                $translatesData = preg_match('#^\$this->translate\(#', trim($expr)) && !preg_match('#^\$this->translate\((?:\'[^\']*\'|"[^"$]*")\)$#', trim($expr));
+                if ($translatesData || !preg_match($encoded, trim($expr))) {
                     $check(false, "$short:{$lineOf($start + $offset)} echoes " . trim($expr) . " into a quoted JavaScript string");
                 }
             }

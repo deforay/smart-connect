@@ -7,7 +7,7 @@ $testTypeValue = "for " . implode(",", $testType);
         <div class="portlet box blue">
             <div class="portlet-title">
                 <div class="caption">
-                    <span class="caption-subject"><?php echo $this->translate('Overall Snapshot status ') . strtoupper($testTypeValue); ?></span>
+                    <span class="caption-subject"><?php echo $this->escapeHtml($this->translate('Overall Snapshot status ') . strtoupper($testTypeValue)); ?></span>
                 </div>
             </div>
             <div class="portlet-body">

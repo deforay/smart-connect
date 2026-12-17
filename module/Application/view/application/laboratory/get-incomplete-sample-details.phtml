@@ -47,10 +47,10 @@
                                 }
                                 $code = implode("", $codeGenerate);
                         ?> {
-                                name: '<?php echo $this->translate($code); ?>',
+                                name: <?php echo \Application\View\Js::text($this->translate($code)); ?>,
                                 y: <?php echo $lab['total']; ?>,
                                 number: <?php echo $lab['total']; ?>,
-                                myData: '<?php echo $this->translate($lab['field']); ?>'
+                                myData: <?php echo \Application\View\Js::text($this->translate($lab['field'])); ?>
                             },
                     <?php
                             }

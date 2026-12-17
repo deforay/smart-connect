@@ -11,7 +11,7 @@ $heading = (isset($params['fromSrc']) && $params['fromSrc'] == 'sampleVolume')?'
                   type: 'pie'
               },
               title: {
-                  text: '<?php echo $this->translate($heading); ?>'
+                  text: <?php echo \Application\View\Js::text($this->translate($heading)); ?>
               },
               credits: {
                     enabled: false

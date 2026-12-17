@@ -191,7 +191,7 @@
                     if (isset($result['data']) && !empty($result['data'])) {
                         foreach ($result['data'] as $key => $condition) {
                     ?> {
-                        name: '<?php echo $this->translate($key); ?>',
+                        name: <?php echo \Application\View\Js::text($this->translate($key)); ?>,
                         type: 'column',
                         cursor: 'pointer',
                         point: {

@@ -193,7 +193,7 @@ foreach ($sampleType as $samples) {
                             <?php
                             foreach ($testReason as $test) {
                             ?>
-                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $this->translate($test['test_reason_name']); ?></option>
+                                <option value="<?php echo base64_encode($test['test_reason_id']); ?>"><?php echo $this->escapeHtml($this->translate($test['test_reason_name'])); ?></option>
                             <?php
                             }
                             ?>
