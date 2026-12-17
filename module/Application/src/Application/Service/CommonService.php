@@ -1347,6 +1347,8 @@ class CommonService
 
           $gc = static fn(string $column): string => "CONVERT($column USING utf8mb4) COLLATE utf8mb4_general_ci";
           $instrument = $gc("$s.`instrument_id`");
+          // 1 when the instrument is in a laboratory and the sample is in another.
+          $otherLab = "(COALESCE(i.`lab_id`, 0) <> 0 AND COALESCE($s.`lab_id`, 0) <> 0 AND i.`lab_id` <> $s.`lab_id`)";
 
           return new \Laminas\Db\Sql\Expression(
                "$m.`config_machine_id` = $s.`import_machine_name` AND ("
@@ -1362,10 +1364,13 @@ class CommonService
                // left under an old number,
                . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
                . " JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1),"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1 AND SUM($otherLab) = 0),"
                // else the only machine with that id at all. Otherwise none.
+               // Neither fallback takes a machine whose instrument is in
+               // another laboratory than the sample's.
                . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
-               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1))))"
+               . " LEFT JOIN `instruments` i ON " . $gc('i.`instrument_id`') . " = " . $gc('im.`instrument_id`')
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name` HAVING COUNT(*) = 1 AND SUM($otherLab) = 0))))"
           );
      }
 
