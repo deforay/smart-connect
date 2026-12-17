@@ -572,7 +572,9 @@ class CommonService
                'r_vl_art_regimen' => ['service' => 'ArtCodeTable', 'exclude' => ['data_sync']],
                'r_vl_sample_rejection_reasons' => ['service' => 'SampleRejectionReasonTable', 'exclude' => ['data_sync']],
                'r_eid_sample_rejection_reasons' => ['service' => 'EidSampleRejectionReasonTable', 'name' => 'rejection_reason_name', 'id' => 'rejection_reason_id'],
-               'instrument_machines' => ['service' => 'ImportConfigMachineTable', 'name' => 'config_machine_name', 'id' => 'config_machine_id'],
+               // Keyed by (instrument_id, config_machine_id), as in the LIS: one
+               // id names a different machine in each instrument that uses it.
+               'instrument_machines' => ['sqlUpsert' => true],
                'instruments' => ['sqlUpsert' => true, 'encodeJson' => true],
                'r_vl_sample_type' => ['sqlUpsert' => true],
                'r_eid_sample_type' => ['service' => 'EidSampleTypeTable', 'name' => 'sample_name', 'id' => 'sample_id'],
@@ -1309,6 +1311,44 @@ class CommonService
      public static function isTraversable($variable)
      {
           return is_array($variable) || $variable instanceof Traversable;
+     }
+
+     /**
+      * The join condition from a sample row to its machine in instrument_machines.
+      *
+      * A laboratory numbers its machines per instrument, so one
+      * config_machine_id belongs to a different machine in each instrument
+      * that uses it. A sample row names its machine by import_machine_name
+      * and its instrument by instrument_id. The condition takes the machine
+      * of that instrument when there is one. Otherwise, as for rows sent
+      * before instrument_id existed, it takes one machine with that id, as
+      * the join did when the table held one row per id. A sample row joins at
+      * most one machine, so a join can never count a sample twice.
+      *
+      * The instrument IDs are compared in one collation. Installs differ:
+      * on one, the sample tables use utf8mb4_0900_ai_ci and
+      * instrument_machines uses utf8mb4_general_ci, and a plain comparison
+      * fails the whole query.
+      */
+     public static function machineJoinOn(string $machine, string $sample): \Laminas\Db\Sql\Expression
+     {
+          foreach ([$machine, $sample] as $alias) {
+               if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $alias) !== 1) {
+                    throw new \InvalidArgumentException("Not a table alias: $alias");
+               }
+          }
+          $m = "`$machine`";
+          $s = "`$sample`";
+
+          return new \Laminas\Db\Sql\Expression(
+               "$m.`config_machine_id` = $s.`import_machine_name` AND $m.`instrument_id` = COALESCE("
+               . "(SELECT im.`instrument_id` FROM `instrument_machines` im"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name`"
+               . " AND CONVERT(im.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci"
+               . " = CONVERT($s.`instrument_id` USING utf8mb4) COLLATE utf8mb4_general_ci LIMIT 1),"
+               . " (SELECT MIN(im.`instrument_id`) FROM `instrument_machines` im"
+               . " WHERE im.`config_machine_id` = $s.`import_machine_name`))"
+          );
      }
 
      public function getTableFieldsAsArray(string $tableName, array $unwantedColumns = []): array
