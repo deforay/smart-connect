@@ -266,7 +266,7 @@ if (isset($requestType) && !empty($requestType)) {
                 districtName: $('#districtName').val(),
                 clinicId: $('#clinicId').val(),
                 labId: $('#labId').val(),
-                flag: '<?php echo $flag ?>'
+                flag: <?php echo \Application\View\Js::value($flag); ?>
             },
             function(data) {
                 $.unblockUI();
@@ -282,7 +282,7 @@ if (isset($requestType) && !empty($requestType)) {
         if (pName != null && pName.length > 0) {
             $.post("<?php echo $this->url('common', array('action' => 'get-district-list')); ?>", {
                     provinceName: pName,
-                    flag: '<?php echo $flag ?>'
+                    flag: <?php echo \Application\View\Js::value($flag); ?>
                 },
                 function(data) {
                     if (data != "" || data != null || data != undefined) {
@@ -300,7 +300,7 @@ if (isset($requestType) && !empty($requestType)) {
         if (dName != null && dName.length > 0) {
             $.post("<?php echo $this->url('common', array('action' => 'get-facility-list')); ?>", {
                     districtName: dName,
-                    flag: '<?php echo $flag ?>'
+                    flag: <?php echo \Application\View\Js::value($flag); ?>
                 },
                 function(data) {
                     if (data != "" || data != null || data != undefined) {
@@ -323,7 +323,7 @@ if (isset($requestType) && !empty($requestType)) {
                 districtName: $('#districtName').val(),
                 clinicId: $('#clinicId').val(),
                 labId: $('#labId').val(),
-                flag: '<?php echo $flag ?>'
+                flag: <?php echo \Application\View\Js::value($flag); ?>
             },
             function(data) {
                 if (data != "" || data != null || data != undefined) {

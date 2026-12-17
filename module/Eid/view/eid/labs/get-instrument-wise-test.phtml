@@ -14,7 +14,7 @@
                     $data = '';
                     if (isset($result) && !empty($result)) {
                         foreach ($result as $res) {
-                            echo "'" . $res['eid_test_platform'] . "',";
+                            echo \Application\View\Js::text($res['eid_test_platform']) . ",";
                             // array_push($data, $res['total']);
                             if ($data) {
                                 $data = $data . ',' . $res['total'];

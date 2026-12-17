@@ -1875,7 +1875,7 @@ if ($summaryTabInfo[0]["all_current_regimen_samples"] > 0 && $summaryTabInfo[0][
             "fnServerData": function(sSource, aoData, fnCallback) {
                 aoData.push({
                     "name": "t_received",
-                    "value": '<?php echo $summaryTabInfo[0]["total_samples_received"]; ?>'
+                    "value": <?php echo \Application\View\Js::value($summaryTabInfo[0]["total_samples_received"]); ?>
                 });
                 aoData.push({
                     "name": "fromDate",

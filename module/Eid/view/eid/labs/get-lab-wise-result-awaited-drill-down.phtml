@@ -14,7 +14,7 @@
                 categories: [<?php
                                 if (isset($result['lab']) && !empty($result['lab'])) {
                                     foreach ($result['lab'] as $lab) {
-                                        echo "'" . $this->escapeHtml($lab) . "',";
+                                        echo \Application\View\Js::text(($lab)) . ",";
                                     }
                                 }
                                 ?>]

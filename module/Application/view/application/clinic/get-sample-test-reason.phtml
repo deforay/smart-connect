@@ -60,12 +60,12 @@
                                 if (isset($result[$reason['test_reason_name']])) {
                                     foreach ($result[$reason['test_reason_name']] as $resultTotal) {
                         ?> {
-                                        name: '<?php echo ucwords(($reason['test_reason_code'])); ?>',
+                                        name: <?php echo \Application\View\Js::text(ucwords(($reason['test_reason_code']))); ?>,
                                         <?php if ($resultTotal['total'] == 0) { ?> visible: false,
                                         <?php } ?>
                                         y: <?php echo $resultTotal['total']; ?>,
                                         number: <?php echo $resultTotal['total']; ?>,
-                                        myData: '<?php echo ucwords(($reason['test_reason_name'])); ?>'
+                                        myData: <?php echo \Application\View\Js::text(ucwords(($reason['test_reason_name']))); ?>
                                     },
                     <?php
                                     }

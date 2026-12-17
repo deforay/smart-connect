@@ -3,7 +3,7 @@
 if(count($result) > 0){
     /* To get the month from the filter result */
     foreach($result['month'] as $key=>$val){
-        $month[] = "'".$key."'";
+        $month[] = \Application\View\Js::text($key);
         $monthList[] = $key;
     }
 
@@ -16,11 +16,11 @@ if(count($result) > 0){
     // \Zend\Debug\Debug::dump($facility);die;
     foreach($facility as $key=>$row){
         $print.='{
-            "name" : "'.$key.'",
+            "name" : ' . \Application\View\Js::text($key) . ',
             "data" : [';
             foreach($monthList as $m){
                 if(isset($row[$m]) && !empty($row[$m]) && $row[$m] != null){
-                    $print.= $row[$m].",";
+                    $print.= (float) $row[$m] . ",";
                 } else{
                     $print.= "0.00,";
                 }

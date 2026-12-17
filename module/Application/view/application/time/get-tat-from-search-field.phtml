@@ -22,11 +22,11 @@ $levels = [
     var range = <?= TatReport::js($daterange) ?>;
     var html = '<div class="">';
     <?php foreach ($levels as $level) { if (!empty($level['rows'])) { ?>
-    html += getRow(<?= TatReport::tableJs($level['rows'], $level['table'], $level['category'], $labs, $daterange, $level['param'] !== null, $headings) ?>, '<?= $level['table'] ?>', '<?= $level['chart'] ?>', <?= TatReport::js($this->translate($level['title'])) ?>, <?= TatReport::js($this->translate($level['rowChartTitle'])) ?>);
+    html += getRow(<?= TatReport::tableJs($level['rows'], $level['table'], $level['category'], $labs, $daterange, $level['param'] !== null, $headings) ?>, <?php echo \Application\View\Js::value($level['table']); ?>, <?php echo \Application\View\Js::value($level['chart']); ?>, <?= TatReport::js($this->translate($level['title'])) ?>, <?= TatReport::js($this->translate($level['rowChartTitle'])) ?>);
     <?php } } ?>
     $('#page-data-viewer').html(html + '</div>');
     <?php foreach ($levels as $level) { ?>
-    drawTATChart('<?= $level['table'] ?>', '<?= $level['chart'] ?>', '<?= $level['chartTitle'] ?>', <?= TatReport::seriesJs($level['rows'], $stageNames) ?>, <?= TatReport::js($chartLabels) ?>, <?php if ($level['param'] !== null) { ?>function() {
+    drawTATChart(<?php echo \Application\View\Js::value($level['table']); ?>, <?php echo \Application\View\Js::value($level['chart']); ?>, <?php echo \Application\View\Js::value($level['chartTitle']); ?>, <?= TatReport::seriesJs($level['rows'], $stageNames) ?>, <?= TatReport::js($chartLabels) ?>, <?php if ($level['param'] !== null) { ?>function() {
       window.location.href = drillUrl + '?<?= $level['param'] ?>=' + this.id + '&lab=' + labs + '&range=' + range + '&category=<?= $level['category'] ?>&place=' + this.category;
     }<?php } else { ?>null<?php } ?>);
     <?php } ?>

@@ -26,7 +26,7 @@ if (isset($result) && !empty($result)) {
     //     foreach($gender as $gen){
     //         if($supAvg[$gen][$i]!=NULL){
     //             $genderResult[] = $supAvg[$gen][$i];
-    //             $genderSupName[] = "'".$gen."'";
+    //             $genderSupName[] = \Application\View\Js::text($gen);
     //         }
     //     }
     // }
@@ -72,7 +72,7 @@ if (isset($result) && !empty($result)) {
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $date . "',";
+                                        echo \Application\View\Js::text($date) . ",";
                                     }
                                 }
                                 ?>],

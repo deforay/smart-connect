@@ -35,7 +35,7 @@ if (isset($result['eidResult']) && !empty($result['eidResult'])) {
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $date . "',";
+                                        echo \Application\View\Js::text($date) . ",";
                                     }
                                 }
                                 ?>]
@@ -115,7 +115,7 @@ if (isset($result['eidResult']) && !empty($result['eidResult'])) {
                         ?> {
                             name: '<?php echo $this->translate($key); ?>',
                             <?php $color = ($key == 'Positive') ? '#ff1900' : (($key == 'Negative') ? '#60d18f' : ''); ?>
-                            color: '<?php echo $color; ?>',
+                            color: <?php echo \Application\View\Js::value($color); ?>,
                             data: [<?php
                                     foreach ($condition as $count) {
                                         echo '{y:' . $count . '},';

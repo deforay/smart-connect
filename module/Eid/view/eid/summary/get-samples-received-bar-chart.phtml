@@ -34,7 +34,7 @@ if (!empty($result)) {
                     categories: [<?php
                                     if (isset($result['date']) && !empty($result['date'])) {
                                         foreach ($result['date'] as $date) {
-                                            echo "'" . $date . "',";
+                                            echo \Application\View\Js::text($date) . ",";
                                         }
                                     }
                                     ?>]
@@ -73,8 +73,8 @@ if (!empty($result)) {
                                 foreach ($result['sampleName'] as $key => $condition) {
                             ?> {
 
-                                name: '<?php echo strtoupper($this->translate(($key))); ?>',
-                                color: '<?php echo $colors[$key] ?>',
+                                name: <?php echo \Application\View\Js::text(strtoupper($this->translate(($key)))); ?>,
+                                color: <?php echo \Application\View\Js::value($colors[$key]); ?>,
                                 data: [<?php
                                         foreach ($condition as $count) {
                                             echo '{y:' . $count . '},';

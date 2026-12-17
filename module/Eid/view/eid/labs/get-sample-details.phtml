@@ -41,10 +41,10 @@ $heading = (isset($params['fromSrc']) && $params['fromSrc'] == 'sampleVolume')?'
                     foreach($result as $lab){
                         ?>
                         {
-                          name:<?php echo "'".$lab[2]."'";?>,
+                          name:<?php echo \Application\View\Js::text($lab[2]); ?>,
                           y:<?php echo $lab[0];?>,
-                          number:"<?php echo $lab[0]; ?>",
-                          myData:<?php echo "'".$lab[1]."'";?>,
+                          number:<?php echo \Application\View\Js::value($lab[0]); ?>,
+                          myData:<?php echo \Application\View\Js::text($lab[1]); ?>,
                         },
                         <?php
                     }

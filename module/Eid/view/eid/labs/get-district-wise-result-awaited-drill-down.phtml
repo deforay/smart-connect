@@ -21,7 +21,7 @@
                 categories: [<?php
                                 if (isset($result['district']) && !empty($result['district'])) {
                                     foreach ($result['district'] as $district) {
-                                        echo "'" . $this->translate($district) . "',";
+                                        echo \Application\View\Js::text($this->translate($district)) . ",";
                                     }
                                 }
                                 ?>]

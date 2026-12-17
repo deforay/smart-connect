@@ -14,7 +14,7 @@ $('#barcontainer').highcharts({
             categories: [<?php
             if(isset($result['lab']) && !empty($result['lab'])){
               foreach($result['lab'] as $lab){
-                  echo "'".$lab."',";
+                  echo \Application\View\Js::text($lab) . ",";
               }
             }
             ?>]

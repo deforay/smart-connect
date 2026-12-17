@@ -137,7 +137,7 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
                     categories: [
                         <?php
                         foreach ($result['scResult'] as $total) {
-                            echo "'" . ucwords($total['date']) . "',";
+                            echo \Application\View\Js::text(ucwords($total['date'])) . ",";
                         }
                         ?>
                     ],
@@ -203,7 +203,7 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
                 xAxis: {
                     categories: [<?php
                                     foreach ($result['stResult'] as $total) {
-                                        echo "'" . ucwords($total['date']) . "',";
+                                        echo \Application\View\Js::text(ucwords($total['date'])) . ",";
                                     }
                                     ?>],
                     crosshair: true
@@ -268,7 +268,7 @@ if (isset($result['srResult']) && !empty($result['srResult'])) {
                 xAxis: {
                     categories: [<?php
                                     foreach ($result['srResult'] as $total) {
-                                        echo "'" . ucwords($total['date']) . "',";
+                                        echo \Application\View\Js::text(ucwords($total['date'])) . ",";
                                     }
                                     ?>],
                     crosshair: true

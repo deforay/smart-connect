@@ -71,8 +71,8 @@ $type = array('Total', 'Not Suppressed', 'Suppressed');
                                     },
                                 <?php } ?>
                             ],
-                            stack: '<?php echo ($type[$t] == 'Total') ? 'total' : 'others'; ?>',
-                            color: '<?php echo $typeColor; ?>'
+                            stack: <?php echo \Application\View\Js::value(($type[$t] == 'Total') ? 'total' : 'others'); ?>,
+                            color: <?php echo \Application\View\Js::value($typeColor); ?>
                         },
                 <?php }
                         } ?>

@@ -276,7 +276,7 @@
 <script type="text/javascript">
     $(function() {
         getDistrictList('load');
-        hideLogoImage('<?php echo $facility->facility_type; ?>');
+        hideLogoImage(<?php echo \Application\View\Js::value($facility->facility_type); ?>);
     });
 
     duplicateName = true;
@@ -315,7 +315,7 @@
                     $('#districtName').html(data);
                     $('#districtName').addClass("isRequired");
                     if (val == 'load') {
-                        $('#districtName').val('<?php echo $facility->facility_district; ?>');
+                        $('#districtName').val(<?php echo \Application\View\Js::value($facility->facility_district); ?>);
                     }
                     $('#districtNew').hide().removeClass('isRequired').val('');
                 });

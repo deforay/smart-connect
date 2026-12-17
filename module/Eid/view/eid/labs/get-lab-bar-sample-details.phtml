@@ -15,7 +15,7 @@
                 categories: [<?php
                                 if (isset($result['date']) && !empty($result['date'])) {
                                     foreach ($result['date'] as $date) {
-                                        echo "'" . $date . "',";
+                                        echo \Application\View\Js::text($date) . ",";
                                     }
                                 }
                                 ?>]
