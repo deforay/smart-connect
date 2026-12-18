@@ -22,10 +22,10 @@ Run the downloaded file. Do not pipe the script into `bash`. Setup stops if you 
 
 Setup asks for:
 
-1. The MySQL root password. If MySQL is not installed yet, the password you type becomes the root password. If `~/.my.cnf` already holds it, setup does not ask.
-2. The admin email, username and password.
+1. The MySQL root password. If `~/.my.cnf` holds a password that MySQL accepts, setup uses it and does not ask. If MySQL is not installed yet, the password you type becomes the root password, and setup asks for it twice.
+2. The admin email, username and password. Users sign in with their email and password. The username is the name shown for the user.
 
-It then runs without further questions until the backup prompt at the end. The installation takes 10 to 20 minutes, most of it installing packages.
+Setup then shows your answers. Check them, then confirm to start. It runs without further questions until the backup prompt at the end. The installation takes 10 to 20 minutes, most of it installing packages.
 
 When it finishes, it prints the web address. Open it and log in with the admin email and password.
 
@@ -81,7 +81,7 @@ Setup prints the failing step and the path of its log, `/tmp/smart-connect-setup
 |---|---|---|
 | `already holds an installation` | The folder has a Smart Connect installation. | Use [Upgrade an installation](upgrading.md), or pass another `--path`. |
 | `The database vldashboard already has N tables` | The database exists and is not empty. | Pass another `--db-name`, or drop the database if it holds nothing you need. |
-| `The MySQL user sc_vldashboard already exists` | Setup creates one MySQL user per database, named after it. Another installation may use this one. | Pass another `--db-name`, or drop the user if nothing uses it. |
+| `The MySQL user sc_vldashboard already exists` | Setup creates one MySQL user per database, named after it. Another installation, or an older dashboard on this server, may use this one. | Find what uses it: `sudo grep -rls sc_vldashboard /var/www /etc`. If nothing does, drop it with `sudo mysql -e "DROP USER 'sc_vldashboard'@'localhost';"`. Otherwise pass another `--db-name`. |
 | `Cannot log in to MySQL as root` | The root password is wrong. | Run setup again with the right password. If `~/.my.cnf` holds a wrong one, fix or delete it first. |
 | `bin/upgrade.sh failed` | Installing dependencies or running migrations failed. The message above it names the step. | Fix the cause, then run `sudo bash /var/www/smart-connect/bin/upgrade.sh -p /var/www/smart-connect`. |
 

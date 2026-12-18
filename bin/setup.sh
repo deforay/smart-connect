@@ -127,33 +127,78 @@ prepare_system
 # ------------------------------------------------------------- inputs ----
 
 print header "Smart Connect setup"
-print info "Installation folder: ${app_path}"
-print info "Web address: ${server_name}"
-print info "Database: ${db_name}"
-[ -n "$db_dump" ] && print info "Importing: ${db_dump}"
 
-if [ -f ~/.my.cnf ] && grep -q '^password' ~/.my.cnf; then
-    mysql_root_password="$(awk -F= '/^password/ {print $2}' ~/.my.cnf | xargs)"
-    print info "Using the MySQL root password in ~/.my.cnf."
-else
-    while :; do
-        read -rsp "MySQL root password (set now if MySQL is not installed yet): " mysql_root_password; echo
-        read -rsp "Confirm the password: " confirm; echo
-        [ -n "$mysql_root_password" ] && [ "$mysql_root_password" = "$confirm" ] && break
-        print warning "The passwords were empty or did not match. Try again."
-    done
+# The questions need a person at a terminal: answers typed by nobody would
+# leave the admin user without a password.
+if ! ui_interactive; then
+    print error "Setup asks for the admin user's details. Run it in a terminal: sudo bash setup.sh"
+    exit 1
 fi
 
-read -rp "Admin email: " admin_email
-read -rp "Admin username: " admin_username
-while :; do
-    read -rsp "Admin password: " admin_password; echo
-    read -rsp "Confirm the admin password: " confirm; echo
-    [ -n "$admin_password" ] && [ "$admin_password" = "$confirm" ] && break
-    print warning "The passwords were empty or did not match. Try again."
-done
+# gum draws the prompts as vlsm's setup does. Without it, they are plain text.
+ensure_gum || true
 
-# ------------------------------------------------- web server and PHP ----
+_validate_email() {
+    [[ "$1" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] && return 0
+    print error "Type an email address, such as admin@example.org."
+    return 1
+}
+
+_validate_username() {
+    [ -n "$1" ] && return 0
+    print error "Type a name for the admin user."
+    return 1
+}
+
+ui_steps_total 3
+
+ui_step_next "MySQL"
+# A password in ~/.my.cnf is used without asking, when MySQL accepts it.
+mysql_root_password=""
+if [ -f ~/.my.cnf ] && grep -q '^password' ~/.my.cnf; then
+    mysql_root_password="$(awk -F= '/^password/ {print $2}' ~/.my.cnf | xargs)"
+    if ! command -v mysqladmin >/dev/null 2>&1 ||
+        mysqladmin ping -u root -p"$mysql_root_password" &>/dev/null; then
+        print info "Using the MySQL root password in ~/.my.cnf."
+    else
+        print warning "MySQL does not accept the root password in ~/.my.cnf."
+        mysql_root_password=""
+    fi
+fi
+if [ -n "$mysql_root_password" ]; then
+    :
+elif command -v mysql >/dev/null 2>&1; then
+    ui_note "MySQL is already installed on this machine." \
+        "Type its root password."
+    ask_password mysql_root_password "MySQL root password" ""
+else
+    ui_note "MySQL is not installed yet. Choose a root password for it now." \
+        "Keep it somewhere safe: restoring a backup needs it."
+    ask_password mysql_root_password "New MySQL root password" "Type the same password again"
+fi
+
+ui_step_next "Admin user"
+ui_note "Smart Connect signs users in with their email and password." \
+    "The username is the name shown for the user."
+ask_text admin_email "" "Admin email" _validate_email "admin@example.org"
+ask_text admin_username "" "Admin username" _validate_username "Admin"
+ask_password admin_password "Admin password" "Type the same password again"
+
+ui_step_next "Check your answers"
+recap=(
+    "Installation folder: ${app_path}"
+    "Web address: ${server_name}"
+    "Database: ${db_name}"
+    "PHP: ${php_version}"
+    "Admin email: ${admin_email}"
+    "Admin username: ${admin_username}"
+)
+[ -n "$db_dump" ] && recap+=("Import: ${db_dump}")
+ui_recap "${recap[@]}"
+if ! ask_yes_no "Start the installation?" "yes"; then
+    print info "Nothing was changed. Run setup again to start over."
+    exit 0
+fi
 
 print header "Installing Apache, MySQL and PHP ${php_version}"
 lamp="$(mktemp)"
@@ -187,6 +232,19 @@ chmod 600 ~/.my.cnf
 
 # ---------------------------------------------------------------- code ----
 
+# Checked before the download, so a refused database or user leaves no
+# half-made installation folder behind for the next run to stop on.
+tables="$(mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${db_name}'")"
+if [ "${tables:-0}" -gt 0 ]; then
+    print error "The database ${db_name} already has ${tables} tables. Choose another name with --db-name, or remove it first."
+    exit 1
+fi
+
+if [ "$(mysql -N -e "SELECT COUNT(*) FROM mysql.user WHERE user = '${db_user}'")" != "0" ]; then
+    print error "The MySQL user ${db_user} already exists. Another installation may use it. Choose another --db-name, or drop the user if nothing uses it."
+    exit 1
+fi
+
 print header "Downloading Smart Connect"
 mkdir -p "$(dirname "$app_path")"
 if [ -d "$app_path" ] && [ -n "$(ls -A "$app_path")" ]; then
@@ -207,17 +265,6 @@ done
 # ------------------------------------------------------------ database ----
 
 print header "Creating the database"
-tables="$(mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${db_name}'")"
-if [ "${tables:-0}" -gt 0 ]; then
-    print error "The database ${db_name} already has ${tables} tables. Choose another name with --db-name, or remove it first."
-    exit 1
-fi
-
-if [ "$(mysql -N -e "SELECT COUNT(*) FROM mysql.user WHERE user = '${db_user}'")" != "0" ]; then
-    print error "The MySQL user ${db_user} already exists. Another installation may use it. Choose another --db-name, or drop the user if nothing uses it."
-    exit 1
-fi
-
 db_password="$(openssl rand -base64 33 | tr -d '/+=' | cut -c1-32)"
 mysql <<SQL || { print error "Could not create the database or its user."; exit 1; }
 CREATE DATABASE IF NOT EXISTS \`${db_name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
