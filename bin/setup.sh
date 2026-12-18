@@ -131,7 +131,7 @@ print header "Smart Connect setup"
 # The questions need a person at a terminal: answers typed by nobody would
 # leave the admin user without a password.
 if ! ui_interactive; then
-    print error "Setup asks for the admin user's details. Run it in a terminal: sudo bash setup.sh"
+    print error "Setup asks for the admin user's details. Run it in a terminal, without DEBIAN_FRONTEND=noninteractive or CI set: sudo bash setup.sh"
     exit 1
 fi
 
@@ -180,6 +180,14 @@ elif command -v mysql >/dev/null 2>&1; then
     ui_note "MySQL is already installed on this machine." \
         "Type its root password."
     ask_password mysql_root_password "MySQL root password" ""
+    # A root with no password yet signs in by socket only, so no password
+    # works, and the one typed becomes its password. Typed twice, as a new one.
+    if ! mysql_root_works "$mysql_root_password"; then
+        ui_note "MySQL does not accept this password." \
+            "If root has no password yet, setup sets this one. Type it again to confirm," \
+            "or press Ctrl-C and run setup again to retype the existing one."
+        ask_password mysql_root_password "MySQL root password" "Type the same password again"
+    fi
 else
     ui_note "MySQL is not installed yet. Choose a root password for it now." \
         "Keep it somewhere safe: restoring a backup needs it."
