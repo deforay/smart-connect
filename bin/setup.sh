@@ -141,8 +141,11 @@ ensure_gum || true
 # Whether MySQL takes this root password. mysqladmin ping is no check: it
 # succeeds whenever the server answers, even with "Access denied". The
 # password goes in MYSQL_PWD, not on the command line, where ps shows it.
+# --no-defaults skips the option files, and MYSQL_TEST_LOGIN_FILE skips
+# ~/.mylogin.cnf, which mysql reads even then: a password saved there would
+# be tested in place of this one.
 mysql_root_works() {
-    MYSQL_PWD="$1" mysql --no-defaults -u root -N -e 'SELECT 1' &>/dev/null
+    MYSQL_TEST_LOGIN_FILE=/nonexistent MYSQL_PWD="$1" mysql --no-defaults -u root -N -e 'SELECT 1' &>/dev/null
 }
 
 _validate_email() {
