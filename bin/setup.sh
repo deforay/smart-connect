@@ -138,6 +138,13 @@ fi
 # gum draws the prompts as vlsm's setup does. Without it, they are plain text.
 ensure_gum || true
 
+# Whether MySQL takes this root password. mysqladmin ping is no check: it
+# succeeds whenever the server answers, even with "Access denied". The
+# password goes in MYSQL_PWD, not on the command line, where ps shows it.
+mysql_root_works() {
+    MYSQL_PWD="$1" mysql --no-defaults -u root -N -e 'SELECT 1' &>/dev/null
+}
+
 _validate_email() {
     [[ "$1" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] && return 0
     print error "Type an email address, such as admin@example.org."
@@ -157,8 +164,7 @@ ui_step_next "MySQL"
 mysql_root_password=""
 if [ -f ~/.my.cnf ] && grep -q '^password' ~/.my.cnf; then
     mysql_root_password="$(awk -F= '/^password/ {print $2}' ~/.my.cnf | xargs)"
-    if ! command -v mysqladmin >/dev/null 2>&1 ||
-        mysqladmin ping -u root -p"$mysql_root_password" &>/dev/null; then
+    if ! command -v mysql >/dev/null 2>&1 || mysql_root_works "$mysql_root_password"; then
         print info "Using the MySQL root password in ~/.my.cnf."
     else
         print warning "MySQL does not accept the root password in ~/.my.cnf."
@@ -219,7 +225,7 @@ ensure_php_cli_extensions "$php_version" || { print error "PHP is missing extens
 ensure_composer || { print error "Could not install Composer."; exit 1; }
 command -v git >/dev/null || apt-get install -y git >>"$log_file" 2>&1
 
-if ! mysqladmin ping -u root -p"$mysql_root_password" &>/dev/null; then
+if ! mysql_root_works "$mysql_root_password"; then
     print error "Cannot log in to MySQL as root with that password."
     exit 1
 fi
