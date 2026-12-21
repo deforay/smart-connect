@@ -3,11 +3,9 @@
 namespace Application\Model;
 
 
-use Laminas\Db\Sql\Sql;
 use Application\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use \Application\Service\CommonService;
-use Laminas\Db\Sql\Predicate\Expression;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 
 class DashApiReceiverStatsTable extends AbstractTableGateway
