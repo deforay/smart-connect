@@ -22,9 +22,7 @@ class SnapshotController extends AbstractActionController
 
     public function indexAction()
     {
-        $this->layout()->setVariable('activeTab', 'snap-data');
-        /** @var \Laminas\Http\Request $request */
-        
+        $this->layout()->setVariable('activeTab', 'snap-data');        
         $clinicName = $this->commonService->getAllClinicName();
         $provinceName = $this->commonService->getAllProvinceList();
         $districtName = $this->commonService->getAllDistrictList();
