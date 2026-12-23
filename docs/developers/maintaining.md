@@ -84,6 +84,10 @@ Regenerate it after a release whose migrations change the schema, so a new insta
 * * * * * /path/to/smart-connect/cron.sh
 ```
 
+`bin/upgrade.sh` keeps this one entry in the web user's crontab. If root's crontab has an
+older entry for the same installation, the script removes it. With two entries, every job
+runs twice.
+
 crunz checks the schedule every minute and runs whatever is due.
 
 | Task | Schedule | Default |

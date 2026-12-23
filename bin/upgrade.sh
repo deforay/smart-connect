@@ -556,6 +556,113 @@ move_private_files() {
     fi
 }
 
+# Print a user's crontab. A user can have none yet. Any other failure to read it
+# returns 1: writing it back would lose that user's other lines.
+read_crontab() { # read_crontab <user>
+    local text
+    if text="$(crontab -u "$1" -l 2>&1)"; then
+        printf '%s\n' "$text"
+    else
+        [[ "$text" == "no crontab for "* ]]
+    fi
+}
+
+# The lines of a crontab, given on stdin, that start this installation's jobs.
+#   plain   only the lines that do nothing else: cron.sh, or crunz in older installs
+#   others  every line except the plain ones
+#   all     the plain ones, and the ones somebody wrote in another form
+# A line that is switched off, starts with @ or runs one task is not one of them.
+cron_lines() { # cron_lines <app path> <plain|others|all>
+    awk -v path="${1%/}" -v want="$2" '
+        BEGIN {
+            for (i = 1; i <= length(path); i++) {
+                c = substr(path, i, 1)
+                p = p (c ~ /[A-Za-z0-9_\/-]/ ? c : "[" c "]")
+            }
+            shell = "((/usr)?/bin/)?(ba)?sh "
+            php = "(/[^ ]*/)?php[0-9.]* "
+            crunz = "vendor/bin/crunz schedule:run"
+            cron_sh = "cron[.]sh( production)?"
+            in_folder = "cd " p "/? && ((" shell ")?([.]/)?" cron_sh "|(" php ")?([.]/)?" crunz ")"
+            by_path = "(" shell ")?" p "/" cron_sh "|(" php ")?" p "/" crunz
+            log_to = "( ?[0-9]*>>? ?(&[0-9]|[^ ;&|]+))*"
+            own = "^(" in_folder "|" by_path ")" log_to "$"
+            names_path = "(^|[^A-Za-z0-9_./-])" p "([^A-Za-z0-9_.-]|$)"
+        }
+        {
+            line = $0
+            gsub(/[ \t]+/, " ", line)
+            sub(/^ /, "", line)
+            sub(/ $/, "", line)
+            plain = odd = 0
+            if (line !~ /^[#@]/) {
+                for (i = 0; i < 5; i++) sub(/^[^ ]+ /, "", line)
+                plain = line ~ own
+                odd = !plain && line ~ names_path && line ~ /cron[.]sh|crunz schedule:run/ &&
+                    line !~ /schedule:run.* (-t|--task)/
+            }
+            if (want == "plain" ? plain : want == "others" ? !plain : plain || odd) print
+        }'
+}
+
+# Each installation has one line, in the web user's crontab. With a second one,
+# such as an older line in root's crontab, every job runs twice.
+one_cron_line() { # one_cron_line <app path>
+    local path="${1%/}" cron_line web_crontab root_crontab other_lines plain all removed
+    cron_line="* * * * * ${path}/cron.sh >> ${path}/data/logs/crunz.log 2>&1"
+    if ! web_crontab="$(read_crontab "$web_user")"; then
+        fail "Could not read the ${web_user} crontab, so it was not changed. Check that the scheduled jobs run."
+        return 1
+    fi
+    plain="$(cron_lines "$path" plain <<<"$web_crontab")"
+    all="$(cron_lines "$path" all <<<"$web_crontab")"
+
+    # A line that somebody wrote in another form starts the jobs already
+    if [ "$plain" = "$cron_line" ] || { [ -z "$plain" ] && [ -n "$all" ]; }; then
+        say info "crunz cron entry already present for ${path}."
+    else
+        if ! other_lines="$(cron_lines "$path" others <<<"$web_crontab")"; then
+            fail "Could not prepare the ${web_user} crontab, so it was not changed."
+            return 1
+        fi
+        if [ -z "$other_lines" ]; then
+            other_lines=$'MAILTO=""\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n'
+        fi
+        web_crontab="${other_lines}"$'\n'"${cron_line}"
+        if ! printf '%s\n' "$web_crontab" | crontab -u "$web_user" -; then
+            fail "Could not write the ${web_user} crontab. Scheduled jobs will not run."
+            return 1
+        fi
+        say success "crunz cron entry added to the ${web_user} crontab."
+    fi
+
+    # Only now that the web user's line is in place
+    root_crontab=""
+    if [ "$web_user" != root ]; then
+        if ! root_crontab="$(read_crontab root)"; then
+            say warning "Could not read root's crontab. If it starts the jobs of ${path} too, every job runs twice."
+            root_crontab=""
+        fi
+        removed="$(cron_lines "$path" plain <<<"$root_crontab")"
+        if [ -n "$removed" ]; then
+            if other_lines="$(cron_lines "$path" others <<<"$root_crontab")" &&
+                printf '%s\n' "$other_lines" | crontab -u root -; then
+                root_crontab="$other_lines"
+                say success "Removed the second cron entry for ${path} from root's crontab. Every job ran twice."
+                log_action "Removed from root's crontab: ${removed}"
+            else
+                say warning "Could not change root's crontab."
+            fi
+        fi
+    fi
+
+    all="$(printf '%s\n%s\n' "$root_crontab" "$web_crontab" | cron_lines "$path" all)"
+    if [ "$(grep -c . <<<"$all")" -gt 1 ]; then
+        say warning "More than one line in the crontabs of root and ${web_user} starts the jobs of ${path}, so every job runs more than once. Keep one of these:"$'\n'"${all}"
+    fi
+    return 0
+}
+
 upgrade_instance() {
     app_path="$1"
     local position="$2" total="$3"
@@ -806,26 +913,7 @@ upgrade_instance() {
         fi
     fi
 
-    local cron_line current_crontab
-    cron_line="* * * * * ${app_path}/cron.sh >> ${app_path}/data/logs/crunz.log 2>&1"
-    current_crontab="$(crontab -u "$web_user" -l 2>/dev/null || true)"
-
-    if printf '%s\n' "$current_crontab" | grep -Fq "${app_path}/cron.sh"; then
-        say info "crunz cron entry already present for ${app_path}."
-    elif ! {
-            if [ -z "$current_crontab" ]; then
-                printf 'MAILTO=""\n'
-                printf 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n\n'
-            else
-                printf '%s\n' "$current_crontab"
-            fi
-            printf '%s\n' "$cron_line"
-        } | crontab -u "$web_user" -; then
-        fail "Could not write the ${web_user} crontab. Scheduled jobs will not run."
-        return
-    else
-        say success "crunz cron entry added to the ${web_user} crontab."
-    fi
+    one_cron_line "$app_path" || return
 
     say success "${app_path} upgraded."
     return 0
